@@ -53,7 +53,7 @@ SURUCU.hud = () => ({
   zemin() { if (this.gun) { this.can({clock: this.saat()}); this.dunya({night: geceMi(), weather: this.hava(), season: zor === 'kar' ? 'winter' : 'autumn'}) } },
 });
 // Can grubundan sonra başka bir duruma geçilince karakter ayağa kalkar
-const ayakta = is => k => { const v = k.hud.gun.vitals; if (v.down || v.hp < 20) k.hud.can({hp: 86, down: false}); is(k) };
+const ayakta = is => k => { if (!k.hud.gun) k.hud.normal(); const v = k.hud.gun.vitals; if (v.down || v.hp < 20) k.hud.can({hp: 86, down: false}); is(k) };
 const ayarsiz = is => k => { k.hud.ayar(false); if (k.hud.kusakGizli && is !== kusakDugmesi) k.hud.kusak(); is(k) };
 const hudDurumlari = [
   ['Can', [

@@ -45,7 +45,7 @@
 .wheel .spell { position:absolute; width:14rem; margin:-4.7rem 0 0 -7rem; text-align:center; white-space:nowrap }
 .wheel p { height:0; overflow:visible; font:500 1.08rem/1.7 var(--ui-font); color:var(--ui-ink) }
 .wheel .spell .sign { width:6rem; height:6rem; margin:0 auto .25rem; transition:transform .12s ease-out }
-.wheel .spell span { display:block; font:italic 600 1.52rem/1.1 var(--ui-display); color:var(--ui-mark) }
+.wheel .spell span { display:block; white-space:normal; font:italic 600 1.52rem/1.1 var(--ui-display); color:var(--ui-mark) }
 .wheel .cool .sign,.wheel .dry .sign { opacity:.4 }
 .wheel .dry p { color:#f0a58e }
 .wheel .on .sign { transform:scale(1.14) }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Büyüler · Daddy Wizard</title>
-<meta name="description" content="Oyundaki bütün büyüler: nasıl atılır, kim kullanabilir, ne yapar, nasıl görünür. Her büyüye not yazılır.">
+<meta name="description" content="Oyundaki bütün büyüler, evrendeki adlarıyla: nedir, amacı ne, rengi ne, nasıl atılır, kim kullanabilir. Her büyüye not yazılır.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b0c0e">
 <link rel="icon" href="../simge.svg" type="image/svg+xml">
@@ -20,6 +20,7 @@
   <a class="ad" href="../">Daddy Wizard</a>
   <div id="liste">
     <a href="#buyuler">Büyü listesi</a>
+    <a href="#evren">Evrende var, bizde yok</a>
     <a href="#notlarim">Notlarım <sup class="kac"></sup></a>
     <a href="#yeni">Yeni büyü öner</a>
     <a href="#nasil">Nasıl kullanılır</a>
@@ -32,12 +33,15 @@
 <main id="akis" tabindex="-1">
   <section id="buyuler">
     <h1>Büyüler</h1>
-    <p class="giris">Bir büyüye tıkla, bütün bilgisini gör ve altına notunu yaz. Notların yalnız bu tarayıcıda durur; bitince <b>Notlarımı dışa aktar</b> düğmesine bas, çıkan dosyayı bize gönder.</p>
+    <p class="giris">Büyüler evrendeki adlarıyla yazılı. “Bize özgü” olanların evrende karşılığı yok, onlara ad önerebilirsin. Bir büyüye tıkla, bütün bilgisini gör ve altına notunu yaz. Notların yalnız bu tarayıcıda durur; bitince <b>Notlarımı dışa aktar</b> düğmesine bas, çıkan dosyayı bize gönder.</p>
     <dl id="ozet"></dl>
-    <div id="aileler" role="group" aria-label="Aile"></div>
     <div id="suzgec">
-      <input id="ara" type="search" placeholder="Ad, numara ya da açıklama ara" aria-label="Büyü ara">
-      <select id="tur" aria-label="Tür"></select>
+      <input id="ara" type="search" placeholder="Büyü adı, numara ya da iş ara" aria-label="Büyü ara">
+      <select id="uyum" aria-label="Uyum"></select>
+      <select id="kanontur" aria-label="Büyü türü"></select>
+      <select id="renk" aria-label="Renk"></select>
+      <select id="aile" aria-label="Aile"></select>
+      <select id="tur" aria-label="Oyundaki işi"></select>
       <select id="kim" aria-label="Kim kullanabilir"></select>
       <select id="hasar" aria-label="Hasar"></select>
       <select id="yer" aria-label="Nerede çalışır"></select>
@@ -51,15 +55,16 @@
     <div id="kartlar"></div>
     <div id="tablo" hidden tabindex="0" aria-label="Büyü tablosu"></div>
   </section>
-  <section id="notlarim"><h2>Notlarım</h2>
+  <section id="evren" hidden><h2>Evrende var, bizde yok</h2><p class="giris">Bu büyüler oyunda yok ya da yalnız derste var. Her biri için “Eklensin” ya da “Gerek yok” seç, istersen nedenini yaz. Seçimlerin öbür notlarınla birlikte dışa aktarılır.</p><div id="evrenliste"></div></section>
+  <section id="notlarim" hidden><h2>Notlarım</h2>
     <div class="aktar"><label>Adın <input id="yazan" type="text" maxlength="60" autocomplete="off" placeholder="İstersen yaz"></label>
       <button type="button" id="aktar" class="ana" disabled>Notlarımı dışa aktar</button><button type="button" id="json" disabled>Yedek indir (.json)</button><button type="button" id="yukle">Dosyadan geri yükle</button><input id="dosya" type="file" accept=".json,.txt" hidden></div>
     <p class="not" id="bilgi" role="status">Dışa aktar düğmesi bütün notları kopyalar ve .txt dosyası olarak indirir. İkisinden birini göndermen yeter.</p>
     <div id="kayitlar"></div>
   </section>
-  <section id="yeni"><h2>Yeni büyü öner</h2><form id="oneri"></form></section>
-  <section id="nasil"><h2>Nasıl kullanılır</h2><table id="tuslar"></table><dl id="kurallar"></dl></section>
-  <section id="eksik"><h2>Tanımlı olmayanlar</h2><p class="not">Oyunda henüz kurala bağlanmamış bilgiler ve kaç büyüde boş oldukları. Boş yeri doldurmak istersen büyünün notuna yaz.</p><table id="eksikler"></table></section>
+  <section id="yeni" hidden><h2>Yeni büyü öner</h2><form id="oneri"></form></section>
+  <section id="nasil" hidden><h2>Nasıl kullanılır</h2><table id="tuslar"></table><dl id="kurallar"></dl></section>
+  <section id="eksik" hidden><h2>Tanımlı olmayanlar</h2><p class="not">Oyunda henüz kurala bağlanmamış bilgiler ve kaç büyüde boş oldukları. Boş yeri doldurmak istersen büyünün notuna yaz.</p><table id="eksikler"></table></section>
 </main>
 <aside id="sag" aria-label="Seçilen büyü">
   <div id="gez"><button type="button" id="once" aria-label="Önceki büyü">Önceki</button><button type="button" id="sonra" aria-label="Sonraki büyü">Sonraki</button><button type="button" id="yaz" class="ana">Not yaz</button><button type="button" id="kapat">Kapat</button></div>
