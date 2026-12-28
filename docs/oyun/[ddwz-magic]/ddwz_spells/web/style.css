@@ -62,7 +62,7 @@ button:where(:not(.spell,.slot.active)):is(:focus-visible,:hover) kbd,.seek:focu
 /* All chapters occupy the same fixed-height column. */
 .chapters {
   left:3.45rem; top:8.6rem; height:52.4rem; width:14.8rem;
-  display:grid; grid-auto-rows:1fr;
+  display:grid; grid-auto-rows:minmax(0,2.6rem);
 }
 .chapters button {
   position:relative; justify-content:space-between; padding:0 var(--ui-pad);
@@ -97,6 +97,15 @@ button:where(:not(.spell,.slot.active)):is(:focus-visible,:hover) kbd,.seek:focu
 }
 .seek input::placeholder { color:var(--ui-mark) }
 .seek input::-webkit-search-cancel-button { display:none }
+.origins { display:flex; margin:0 auto 0 calc(2 * var(--ui-gap)); gap:calc(1.6 * var(--ui-gap)) }
+.origins button { position:relative; gap:.45rem; height:2.7rem; color:var(--ui-mark); font:italic 600 1.36rem/1 var(--ui-display); white-space:nowrap }
+.origins button span:last-child { font:450 var(--small)/1 var(--ui-font); font-variant-numeric:tabular-nums; color:var(--ui-soft) }
+.origins button:not(.active):hover { color:var(--ink) }
+.origins button.active,.origins .active span:last-child { color:var(--accent) }
+.origins button.active::after {
+  content:""; position:absolute; height:1px; left:0; right:0; bottom:.1rem;
+  background:linear-gradient(90deg,transparent,currentColor,transparent);
+}
 .folios { color:var(--ui-mark); font-size:1.15rem; font-variant-numeric:tabular-nums }
 .folios span { white-space:pre; min-width:4.5rem; text-align:center }
 .folios button { width:2.7rem; height:2.7rem }

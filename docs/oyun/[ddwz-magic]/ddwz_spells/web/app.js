@@ -3,7 +3,7 @@ const el=selector=>document.querySelector(selector);
 const tr=new URLSearchParams(location.search).get('lang')!=='en';
 const post=(action,value={})=>fetch('https://'+GetParentResourceName()+'/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)}).catch(()=>{});
 const columns=6,size=columns*5;
-let packet,chosen=6,chapter='',query='',matches=[],words=[],chapters=[];
+let packet,chosen=6,origin='all',chapter='',query='',matches=[],words=[],chapters=[],totals={};
 let previous={};
 function node(tag,content){
   const item=document.createElement(tag);
@@ -14,15 +14,20 @@ function node(tag,content){
 const drawing=(name,tone)=>document.createRange().createContextualFragment(art(name,tone));
 const sig=(i,tone)=>drawing('sig'+Number(packet.spells[i]?.sigil??i),tone);
 const fold=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-// Text for searching and the chapter list are built once per book.
+// all, world: spells of the books, films and games, ours: our own ideas.
+const within=({ours})=>origin==='all'||origin==='ours'===!!ours;
+// Text for searching and the chapter list are built once per book, the chapters again for each origin.
 function study(){
+  const l=packet.labels,ours=packet.spells.filter(s=>s.ours).length;
+  words=packet.spells.map(({id,mode})=>fold([l['name'+id],l['group'+id],l['mode_'+mode],l['hint'+id]].join(' ')));
+  totals={all:words.length,world:words.length-ours,ours};
+  sort();
+}
+function sort(){
   const l=packet.labels,count=new Map();
-  words=packet.spells.map(({id,mode})=>{
-    const group=l['group'+id];
-    count.set(group,(count.get(group)||0)+1);
-    return fold([l['name'+id],group,l['mode_'+mode],l['hint'+id]].join(' '));
-  });
+  for(const s of packet.spells.filter(within))count.set(l['group'+s.id],(count.get(l['group'+s.id])||0)+1);
   chapters=[...count];
+  if(!count.has(chapter))chapter='';
 }
 // Leaving a search keeps the found spell, even outside the chapter it began in.
 function leaveSearch(){
@@ -32,7 +37,7 @@ function leaveSearch(){
 }
 function findSpells(){
   const term=fold(query.trim()),num=term.replace(/^#/,''),l=packet.labels;
-  matches=packet.spells.filter(({id})=>term ? (/^\d+$/.test(num)?id===Number(num):words[id].includes(term)) : !chapter||l['group'+id]===chapter);
+  matches=packet.spells.filter(within).filter(({id})=>term ? (/^\d+$/.test(num)?id===Number(num):words[id].includes(term)) : !chapter||l['group'+id]===chapter);
   const named=({id})=>fold(l['name'+id]).includes(term)?0:1;
   if(term)matches.sort((a,b)=>named(a)-named(b));
   if(matches.length&&!matches.some(x=>x.id===chosen))chosen=matches[0].id;
@@ -61,7 +66,7 @@ function render(focusSpell=false){
   const page=Math.floor(Math.max(0,matches.findIndex(x=>x.id===chosen))/size),pages=Math.ceil(matches.length/size);
   const focus=document.activeElement,typing=focus?.id==='seek',caret=typing?focus.selectionStart:0;
   const held=stage.contains(focus)&&Object.entries(focus.dataset)[0];
-  const hint=l['hint'+chosen],s=spells[chosen],belt=sets[set-1];
+  const s=spells[chosen],hint=s.closed?l.closed_note:l['hint'+chosen],belt=sets[set-1];
   const book=el('#book-template').content.firstElementChild.cloneNode(true);
   const get=selector=>book.querySelector(selector);
   const styles=getComputedStyle(document.documentElement);
@@ -78,8 +83,16 @@ function render(focusSpell=false){
   drill.classList.toggle('active',!!packet.practice);
   get('.drill span').textContent=packet.practice?l.stop:l.start;
 
+  const origins=get('.origins');
+  for(const name of ['all','world','ours']){
+    const btn=node('button');
+    btn.dataset.origin=name;
+    btn.classList.toggle('active',name===origin);
+    btn.append(node('span',l['origin_'+name]),node('span',totals[name]));
+    origins.append(btn);
+  }
   const list=get('.chapters');
-  for(const [name,total] of [['',spells.length],...chapters]){
+  for(const [name,total] of [['',totals[origin]],...chapters]){
     const btn=node('button');
     btn.dataset.chapter=name;
     btn.classList.toggle('active',!query.trim()&&name===chapter);
@@ -116,7 +129,7 @@ function render(focusSpell=false){
       grid.append(btn);
     }
     get('.sigil').append(sig(chosen,gold));
-    get('.kind').textContent=[l['group'+chosen],s.mode&&l['mode_'+s.mode],'#'+chosen].filter(Boolean).join('  ·  ');
+    get('.kind').textContent=[l['origin_'+(s.ours?'ours':'world')],l['group'+chosen],s.mode&&l['mode_'+s.mode],'#'+chosen].filter(Boolean).join('  ·  ');
     const title=get('h2');
     title.textContent=l['name'+chosen];
     title.classList.toggle('long',title.textContent.length>15);
@@ -130,6 +143,7 @@ function render(focusSpell=false){
     };
     fact(s.cost,l.mana_unit);
     fact(s.cd,l.cooldown_unit);
+    if(s.year)facts.append(node('span','  ·  '+l.year_from.replace('%s',s.year)));
     if(s.mode==='master')fact((packet.mastery||0)+'/'+(packet.goal||3),l.mastery);
     get('.assignment').textContent=l['set'+set]+'  ·  '+l.slot;
     belt.forEach((id,i)=>{
@@ -145,9 +159,9 @@ function render(focusSpell=false){
     });
   }
   if(previous.chosen!==chosen)book.classList.add('selecting');
-  if(previous.page!==page||previous.chapter!==chapter)book.classList.add('turning');
+  if(previous.page!==page||previous.chapter!==chapter||previous.origin!==origin)book.classList.add('turning');
   if(previous.set!==set)book.classList.add('switching');
-  previous={chosen,page,chapter,set,belt:belt.slice()};
+  previous={chosen,page,chapter,origin,set,belt:belt.slice()};
   stage.replaceChildren(book);
   search.value=query;
   if(typing){search.focus({preventScroll:true});search.setSelectionRange(caret,caret)}
@@ -179,6 +193,7 @@ stage.onclick=e=>{
   if(!btn)return;
   const d=btn.dataset;
   if(d.pick){chosen=+d.pick;render()}
+  else if(d.origin){origin=d.origin;sort();render()}
   else if(d.chapter!==undefined){chapter=d.chapter;query='';render()}
   else if(d.turn)turn(+d.turn);
   else if(d.set)act('switch',+d.set);
@@ -219,6 +234,12 @@ addEventListener('keydown',e=>{
 });
 addEventListener('message',async({data})=>{
   if(data.action==='foley'){window.WizardFoley?.play(data);return}
+  if(data.action==='cue'){
+    const cue=new Audio('../effects/'+String(data.name).replace(/\W/g,'')+'.ogg');
+    cue.volume=Math.min(1,Math.max(0,data.volume||0));
+    cue.play().catch(()=>{});
+    return;
+  }
   if(data.action==='wind'){window.WizardFoley?.wind(data.volume);return}
   if(data.action==='silence'){window.WizardFoley?.stop();return}
   if(data.action==='close'){stage.hidden=true;return}

@@ -38,7 +38,10 @@ const KALITE = ['', 'Basit', 'Orta', 'Üst düzey'], KOKEN = ['Evrene sadık', '
 const ozgu = b => b.k?.uyum === 'Bize özgü', yeri = b => ozgu(b) ? 'ozgu' : 'evren';
 const SECIM = {
   koken: ['Efektin kökeni: hepsi', ...KOKEN.map(t => [t, b => b.ef?.koken === t]), ['Bekleniyor', b => !b.ef?.koken]],
-  kalite: ['Efekt kalitesi: hepsi', ...[3, 2, 1].map(n => [KALITE[n], b => b.ef?.kalite === n]), ['Üst düzeye çıkarılabilir', b => b.ef?.yuksel], ['Bekleniyor', b => !b.ef?.kalite]],
+  kalite: ['Efekt kalitesi: hepsi', ...[3, 2, 1].map(n => [KALITE[n], b => b.ef?.kalite === n]), ['Bekleniyor', b => !b.ef?.kalite]],
+  yuksel: ['Üst düzeye çıkar mı: hepsi', ['Çıkarılabilir, parçaları hazır', b => b.ef?.yuksel === 'hazır'], ['Çıkarılabilir, parçası eksik', b => b.ef?.yuksel === 'eksik'], ['Çıkarılamaz', b => b.ef && !b.ef.yuksel]],
+  oncelik: ['Efekt önceliği: hepsi', ...'ABCD'.split('').map((h, i) => [h + [' (en önce)', '', '', ' (en son)'][i], b => b.ef?.oncelik === h])],
+  onerimiz: ['Önerimiz: hepsi', ...['Kalsın', 'Birleştir', 'Kaldır'].map(t => [t, b => sade(b.k?.oneri || '').startsWith(sade(t))])],
   uyum: ['Uyum: hepsi', ['Evrendekiyle aynı', b => b.k?.uyum === 'Aynı'], ['Benzer', b => b.k?.uyum === 'Benzer'], ['Bize özgü, ad bekliyor', b => b.k?.uyum === 'Bize özgü']],
   kanontur: ['Büyü türü: hepsi', ...say('Tılsım', 'Lanet', 'Uğursuzluk', 'Karşı büyü', 'İyileştirme', 'Biçim değiştirme', 'Büyü (oyun)', 'Özgün').map(t => [t, b => b.k?.tur === t])],
   renk: ['Renk: hepsi', ['Rengi uyuyor', b => b.k?.uyar === 'evet'], ['Rengi farklı', b => b.k?.uyar === 'hayır'], ['Evrendeki rengi belirsiz', b => b.k && !b.k.hex]],
@@ -51,16 +54,16 @@ const SECIM = {
   notu: ['Not: hepsi', ['Not yazdıklarım', dolu], ['Not yazmadıklarım', b => !dolu(b)]]
 };
 // Dört liste. İlk ikisi oyundaki büyüler, son ikisi evrende olup oyunda olmayanlar.
-const liste = k => k === 'eklenecek' ? V.evren : k === 'eklenemez' ? V.olmaz || [] : B.filter(b => yeri(b) === k);
+const liste = k => k === 'eklenecek' ? V.evren || [] : k === 'eklenemez' ? V.olmaz || [] : B.filter(b => yeri(b) === k);
 const BOLUM = {
   evren: ['Evrenin büyüleri', n => n + ' büyü. Evrende var, oyunumuzda da var. Hepsi evrendeki adıyla yazılı.'],
-  ozgu: ['Bize özgü', n => n + ' büyü. Evrende karşılığı yok, biz yaptık. Ad bekliyorlar.'],
-  eklenecek: ['Eklenecekler', n => n + ' büyü. Evrende var, oyunda henüz yok. Eklenen büyü ilk listeye geçer.'],
+  ozgu: ['Bize özgü', n => n + ' büyü. Evrende karşılığı yok, biz yaptık. Ad bekliyorlar; her birinde önerimiz yazar: kalsın, birleştir ya da kaldır.'],
+  eklenecek: ['Eklenecekler', n => V.evren ? n + ' büyü. Evrende var, oyunda henüz yok. Eklenen büyü ilk listeye geçer.' : 'Liste bekleniyor.'],
   eklenemez: ['Eklenemeyenler', n => V.olmaz ? n + ' büyü. Evrende var ama oyuna eklenemiyor. Nedeni kartta yazar.' : 'Liste bekleniyor. Gelince her büyünün neden eklenemediği burada yazacak.']
 };
 let bolum = 'evren';
 const dista = () => bolum === 'eklenecek' || bolum === 'eklenemez';
-const uyar = (b, ara) => !ara || (/^\d+$/.test(ara) ? String(b.no) === ara : sade((b.aile ? [b.ad, b.eski, b.k?.nedir, b.k?.amac, b.ne, b.etki, V.aile[b.aile].ad, b.bolum] : [b.ad, b.nedir, b.ne, b.neden]).join(' ')).includes(ara));
+const uyar = (b, ara) => !ara || (/^\d+$/.test(ara) ? String(b.no) === ara : sade((b.aile ? [b.ad, b.eski, b.k?.nedir, b.k?.amac, b.ne, b.etki, V.aile[b.aile].ad, b.bolum] : [b.ad, b.bilinen, b.soz, b.tur, b.ne, b.neden, b.not]).join(' ')).includes(ara));
 let gorunen = B, sirala = {alan: 'no', yon: 1};
 function suzgec() {
   const ara = sade($('ara').value.trim());
@@ -90,12 +93,14 @@ const renkler = b => yap('p', {className: 'renkler'}, yap('span', {}, nokta(b.k?
 const nedir = b => !b.k ? BEKLE : b.k.uyum === 'Bize özgü' ? 'Bize özgü büyü, evrende karşılığı yok.' : b.k.nedir + (sade(b.k.nedir).includes(sade(b.k.tur)) ? '' : ' (' + b.k.tur.toLocaleLowerCase('tr') + ')').replace(') (', ', ');
 const amac = b => b.k?.amac || b.ne;
 const atis = b => (b.no === 2 ? 'Q ile açılır, nişan gerekmez.' : {'Tek hedef': 'Asayı rakibe doğrult, sol tıkla.', 'Alan': 'Yere nişan al, sol tıkla.', 'Kendine': 'Sol tıkla, nişan gerekmez.', 'Yön gösterir': 'Sol tıkla, nişan gerekmez.', 'Ders nesnesi': 'Dersteki nesneye bak, sol tıkla.'}[b.hedef]) + (b.dolar ? ' Basılı tutunca güçlenir.' : '');
-const uclu = b => [ozgu(b) ? null : ['Nedir', nedir(b)], ['Amacı', amac(b)], ['Nasıl atılır', atis(b)], ozgu(b) ? ['Önerimiz', bas(b.k.oneri) || BEKLIYOR] : null].filter(Boolean);
+const oneri = b => b.k.oneri ? bas(b.k.oneri) + '.' + (b.k.oneriNeden ? ' ' + b.k.oneriNeden + '.' : '') : BEKLIYOR;
+const uclu = b => [ozgu(b) ? null : ['Nedir', nedir(b)], ['Amacı', amac(b)], ['Nasıl atılır', atis(b)], ozgu(b) ? ['Önerimiz', oneri(b)] : null].filter(Boolean);
 const bas = m => m && m[0].toLocaleUpperCase('tr') + m.slice(1), rozetli = m => yap('span', {className: 'rozet ' + (SINIF[m] || '')}, m);
 // Renk evrenle aynıysa tek nokta, farklıysa önce evrendeki sonra bizdeki
 const renk = b => { const f = b.k?.uyar === 'hayır', d = yap('span', {className: 'renk', title: (f ? 'Evrende ' + b.k.renk + ', bizde ' : 'Rengi: ') + (b.k?.biz || BEKLE)}, f && nokta(b.k.hex), nokta(b.k?.bizHex || b.renk), f && 'Renk farklı'); return d };
-const efektSoz = b => bas(b.ef?.simdi) || bas(b.iz || b.govde) + (b.temas ? '; değdiği yerde ' + b.temas : '') + '.';
-const efektRozet = b => b.ef?.koken || b.ef?.kalite ? [rozetli(b.ef.koken || 'Köken bekleniyor'), rozetli(KALITE[b.ef.kalite] || 'Kalite bekleniyor'), b.ef.yuksel && yap('span', {className: 'rozet'}, 'Üst düzeye çıkarılabilir')] : [rozetli('Köken ve kalite bekleniyor')];
+const efektSoz = b => { const e = b.ef || b; return bas(e.iz || b.govde) + (e.temas ? '; değdiği yerde ' + e.temas : '') + '.' };
+const YUKSEL = {'hazır': 'Üst düzeye çıkarılabilir', eksik: 'Üst düzey için parça eksik'};
+const efektRozet = b => b.ef?.koken || b.ef?.kalite ? [rozetli(b.ef.koken || 'Köken bekleniyor'), rozetli(KALITE[b.ef.kalite] || 'Kalite bekleniyor'), b.ef.kalite < 3 && b.ef.yuksel && yap('span', {className: 'rozet'}, YUKSEL[b.ef.yuksel])] : [rozetli('Köken ve kalite bekleniyor')];
 function kart(b) {
   const k = yap('article', {className: 'kart', onclick: () => sec(b, true)}, buyuIm(b),
     yap('h3', {}, yap('button', {type: 'button', textContent: b.ad}), ' ', yap('small', {}, b.no), renk(b)),
@@ -105,7 +110,7 @@ function kart(b) {
     yap('div', {className: 'efekt'}, yap('span', {className: 'on'}, 'Efekt: '), efektSoz(b), yap('div', {className: 'rozetler'}, ...efektRozet(b))));
   return k;
 }
-const SUTUN = [['no', 'No', b => b.no], ['ad', 'Ad', b => b.ad], ['uyum', 'Uyum', b => b.k?.uyum || BEKLE], ['koken', 'Efektin kökeni', b => b.ef?.koken || BEKLIYOR], ['kalite', 'Efekt kalitesi', b => KALITE[b.ef?.kalite || 0] || BEKLIYOR, b => b.ef?.kalite || 0], ['kanontur', 'Büyü türü', b => b.k?.tur || BEKLE], ['nedir', 'Nedir', b => b.k ? b.k.nedir || 'Bize özgü' : BEKLE], ['evrenrenk', 'Evrendeki renk', evrenRenk], ['bizrenk', 'Bizdeki renk', b => (b.k?.biz || BEKLE) + (b.k?.uyar === 'hayır' ? ' (farklı)' : '')], ['aile', 'Aile', b => V.aile[b.aile].ad], ['tur', 'Oyundaki işi', b => b.tur], ['kim', 'Kim kullanabilir', b => b.kim.join(', ')], ['hasar', 'Hasar', b => b.hasar || '', b => b.hasar], ['mana', 'Mana', b => b.mana], ['bekleme', 'Bekleme', b => sn(b.bekleme), b => b.bekleme], ['sure', 'Etki süresi', b => b.sure ? sn(b.sure) : '', b => b.sure], ['hedef', 'Hedef', b => b.hedef], ['menzil', 'Menzil', b => b.menzil.split(';')[0] || YOK], ['asa', 'Asa', b => b.asa], ['dunya', 'Serbest dünyada', b => b.dunya], ['durum', 'Durum', b => b.gorsel ? 'Yalnız görüntü' : 'Çalışıyor'], ['deneme', 'Oyunda', b => b.deneme ? 'Denendi' : 'Denenmedi']];
+const SUTUN = [['no', 'No', b => b.no], ['ad', 'Ad', b => b.ad], ['uyum', 'Uyum', b => b.k?.uyum || BEKLE], ['koken', 'Efektin kökeni', b => b.ef?.koken || BEKLIYOR], ['kalite', 'Efekt kalitesi', b => KALITE[b.ef?.kalite || 0] || BEKLIYOR, b => b.ef?.kalite || 0], ['oncelik', 'Efekt önceliği', b => b.ef?.oncelik || BEKLIYOR], ['kanontur', 'Büyü türü', b => b.k?.tur || BEKLE], ['nedir', 'Nedir', b => b.k ? b.k.nedir || 'Bize özgü' : BEKLE], ['evrenrenk', 'Evrendeki renk', evrenRenk], ['bizrenk', 'Bizdeki renk', b => (b.k?.biz || BEKLE) + (b.k?.uyar === 'hayır' ? ' (farklı)' : '')], ['aile', 'Aile', b => V.aile[b.aile].ad], ['tur', 'Oyundaki işi', b => b.tur], ['kim', 'Kim kullanabilir', b => b.kim.join(', ')], ['hasar', 'Hasar', b => b.hasar || '', b => b.hasar], ['mana', 'Mana', b => b.mana], ['bekleme', 'Bekleme', b => sn(b.bekleme), b => b.bekleme], ['sure', 'Etki süresi', b => b.sure ? sn(b.sure) : '', b => b.sure], ['hedef', 'Hedef', b => b.hedef], ['menzil', 'Menzil', b => b.menzil.split(';')[0] || YOK], ['asa', 'Asa', b => b.asa], ['dunya', 'Serbest dünyada', b => b.dunya], ['durum', 'Durum', b => b.gorsel ? 'Yalnız görüntü' : 'Çalışıyor'], ['deneme', 'Oyunda', b => b.deneme ? 'Denendi' : 'Denenmedi']];
 const govde = yap('tbody');
 function diz() {
   const [, , yazi, ham] = SUTUN.find(s => s[0] === sirala.alan), al = ham || yazi;
@@ -124,9 +129,9 @@ const nisan = b => ({'Tek hedef': `Rakibe bak. Merkezden ${b.aci} derece sağa v
 function bilgi(b) {
   const ilk = b.kim.includes('Önce öğrenilir'), sinif = b.sart.find(s => /sınıf/.test(s)), kurum = b.sart.filter(s => /izni|izin|yetki/i.test(s)).join('. ');
   return [
-    ['Evrendeki büyü', [['Nedir', nedir(b)], ['Amacı', ozgu(b) ? null : amac(b)], ['Büyü türü', ozgu(b) ? null : b.k ? b.k.tur : BEKLE], ['Rengi', ozgu(b) ? null : evrenRenk(b)], ['El hareketi', ozgu(b) ? null : b.k ? b.k.atis || 'karşılığı yok' : BEKLE], ['Eksik kalan', b.tam ? `${b.tam.bizde}. Evrendeki etkisi: ${b.tam.ne}. Kimde olmalı: ${b.tam.kim}.` : null], ['Önerimiz', ozgu(b) ? bas(b.k.oneri) || BEKLIYOR : null], ['Aynı ad', b.k?.ayni.length ? b.k.ayni.map(n => n + ' numara').join(', ') + ' da bu büyü. Birleştirilebilir.' : null]]],
-    ['Bizdeki büyü', [['Ne yapar', b.ne], ['Rengi', b.k ? b.k.biz + (b.k.uyar === 'hayır' ? ', evrendekinden farklı' : '') : BEKLE], ['Farkı', b.k?.fark ? b.k.fark.replace(/\.?$/, '.') : null]]],
-    ['Efekt ve ses', [['Şu anki efekt', efektSoz(b)], ['Kökeni', b.ef?.koken || BEKLIYOR], ['Kalitesi', KALITE[b.ef?.kalite || 0] || BEKLIYOR], ['Hedef', bas(b.ef?.hedef) || BEKLIYOR], ['Öncelik', bas(b.ef?.oncelik) || BEKLIYOR], ['Neden', bas(b.ef?.neden) || null], ['El hareketi', b.hareket], ['Büyünün gövdesi', b.govde], ['İz', b.iz || 'İz bırakmaz.'], ['Temas', b.temas], ['Kalış süresi', sn(b.kalis)], ['Renk ailesi', V.aile[b.aile].ad], ['Ses', b.ses ? 'Var: çıkış, uçuş, vuruş ve sönüş. ' + V.aile[b.aile].ad + ' ailesinin ortak sesi.' : '']]],
+    ['Evrendeki büyü', [['Nedir', nedir(b)], ['Amacı', ozgu(b) ? null : amac(b)], ['Büyü türü', ozgu(b) ? null : b.k ? b.k.tur : BEKLE], ['Rengi', ozgu(b) ? null : evrenRenk(b)], ['El hareketi', ozgu(b) ? null : b.k ? b.k.atis || 'karşılığı yok' : BEKLE], ['Önerimiz', ozgu(b) ? oneri(b) : null], ['Aynı ad', b.k?.ayni.length ? b.k.ayni.map(n => n + ' numara').join(', ') + ' da bu büyü. Birleştirilebilir.' : null]]],
+    ['Bizdeki büyü', [['Ne yapar', b.ne], ['Rengi', b.k ? b.k.biz + (b.k.uyar === 'hayır' ? ', evrendekinden farklı' : '') : BEKLE], ['Renk nereden', b.k?.kural ? (b.k.kural === 'evrendeki renk' ? 'Evrendeki renk.' : 'Evrendeki rengi bilinmiyor, amacına göre seçtik: ' + b.k.kural + '.') : null], ['Farkı', b.k?.fark ? b.k.fark.replace(/\.?$/, '.') : null]]],
+    ['Efekt ve ses', [['Şu anki efekt', efektSoz(b)], ['Kökeni', b.ef?.koken || BEKLIYOR], ['Kalitesi', KALITE[b.ef?.kalite || 0] || BEKLIYOR], ['Nasıl görünmeli', bas(b.ef?.hedef) || BEKLIYOR], ['Üst düzeye çıkar mı', b.ef ? {'hazır': 'Evet, parçaları hazır.', eksik: 'Evet, ama eksik parçası var.'}[b.ef.yuksel] || 'Hayır.' : BEKLIYOR], ['Gereken parçalar', bas(b.ef?.parca) || BEKLIYOR], ['Plan', bas(b.ef?.plan) || BEKLIYOR], ['Öncelik', b.ef?.oncelik ? b.ef.oncelik + ({A: ' (en önce)', D: ' (en son)'}[b.ef.oncelik] || '') : BEKLIYOR], ['Çizilen dokular', bas(b.ef?.doku) || BEKLIYOR], ['El hareketi', b.hareket], ['Büyünün gövdesi', b.govde], ['İz', (b.ef || b).iz || 'İz bırakmaz.'], ['Temas', (b.ef || b).temas], ['Kalış süresi', sn(b.kalis)], ['Renk ailesi', V.aile[b.aile].ad], ['Ses', b.ses ? 'Var: çıkış, uçuş, vuruş ve sönüş. ' + V.aile[b.aile].ad + ' ailesinin ortak sesi.' : '']]],
     ['Nasıl atılır', [['Kısaca', atis(b)], ['Asa', b.asa], ['Hedef', b.hedef], ['Nişan', nisan(b)], ['Basılı tutma', b.dolar ? `Güçlenir: en çok ${sn(T.tam)} tutulur, hasar ${sayi(T.guc)} katına, mana bedeli ${sayi(T.bedel)} katına çıkar.` : 'Güçlenmez.'], ['Hazırlık', sn(b.cikis) + ' el hareketi' + (b.hazirlik ? `, sonra ${sn(b.hazirlik)} işaret bekler` : '')], ['Süpürgede', b.supurge < 0 ? 'Atılamaz.' : b.supurge ? 'Atılır, menzil ' + sayi(b.supurge) + ' m.' : 'Atılır.'], ['Büyülü söz', b.k?.soz ? b.ad.replace(/ \(.*/, '') : b.k && b.k.uyum !== 'Bize özgü' ? 'Bilinmiyor, İngilizce adı yazıldı.' : '']]],
     ['Kim kullanabilir', [['Kim', b.kim.join(', ')], ['Şartlar', b.sart.length ? b.sart.join('. ') + '.' : 'Şart yok.'], ['Öğrenme', b.ogren], ['Sınıf', sinif || ''], ['Ders ya da sınav', /ders/.test(b.ogren) ? 'Tılsım dersi' : ''], ['Ev', ''], ['Kurum ya da rol', kurum], ['Eşya', b.asa === 'Asasız da olur' ? 'Gerekmez.' : 'Yıldız Asası' + (b.asa === 'Asa gerekli' ? '' : ' (ustalaşınca gerekmez)')]]],
     ['Bedel ve etki', [['Mana', b.mana + ' / ' + T.mana], ['Bekleme', sn(b.bekleme)], ['Menzil', b.menzil], ['Hasar', b.hasar ? b.hasar + ' puan' + (b.ek ? ', şartı olunca +' + b.ek : '') + (b.dolar ? ', basılı tutunca ' + Math.round(b.hasar * T.guc) : '') : 'Yok'], ['Etki', b.etki || (b.duello && b.hasar ? 'Yalnız hasar.' : b.ne)], ['Etki süresi', b.sure ? sn(b.sure) : b.hasar ? 'Anlık.' : ''], ['Güçlü yanı', b.guclu || null], ['Karşı büyü, zayıflık', b.karsi]]],
@@ -192,11 +197,11 @@ function evreneGit(ad) {
   $('ara').value = ''; location.hash = k; sekmeAc('buyuler'); bolumAc(k); liste(k).find(y => y.ad === ad).kart.scrollIntoView({block: 'center'});
 }
 function evrenYaz() {
-  $('evrenliste').replaceChildren(...[...V.evren, ...V.olmaz || []].map(y => {
+  $('evrenliste').replaceChildren(...[...liste('eklenecek'), ...liste('eklenemez')].map(y => {
     const n = {...evren[y.ad]}, kaydet = () => { const t = temiz(n); Object.keys(t).length ? evren[y.ad] = t : delete evren[y.ad]; sakla(); defteriYaz() };
     const dugme = Object.entries(KARAR).map(([k, ad]) => { const d = yap('button', {type: 'button', textContent: ad, onclick: () => { n.karar = n.karar === k ? '' : k; dugme.forEach(x => x.setAttribute('aria-pressed', x.dataset.k === n.karar)); kaydet() }}); d.dataset.k = k; d.setAttribute('aria-pressed', n.karar === k); return d });
     const a = yap('textarea', {rows: 1, value: n.not || '', placeholder: 'Not yaz', oninput: () => { n.not = a.value; kaydet() }}); a.setAttribute('aria-label', y.ad + ' için not');
-    const k = yap('article', {className: 'eksik'}, yap('h3', {}, y.ad), yap('dl', {className: 'uc'}, ...[liste('eklenemez').includes(y) && ['Neden eklenemiyor', y.neden || BEKLIYOR], ['Nedir', y.nedir], ['Tür', y.tur], ['Amacı', y.ne], ['Nasıl atılır', y.atis], ['Bizde', y.bizde.replace(/^Yok; /, '').replace(/^Yok$/, '')], ['Kimde olmalı', y.kim], ['Efekt', y.efekt], ['Öncelik', y.oncelik], ['Not', y.not]].filter(Boolean).filter(([, d]) => d).flatMap(([t, d]) => [yap('dt', {}, t), yap('dd', {}, bas(d))])),
+    const k = yap('article', {className: 'eksik'}, yap('h3', {}, y.ad), yap('dl', {className: 'uc'}, ...[liste('eklenemez').includes(y) && ['Neden eklenemiyor', y.neden || BEKLIYOR], ['Bilinen adı', y.bilinen], ['Büyülü söz', y.soz], ['Tür', y.tur], ['Amacı', y.ne], ['Not', y.not]].filter(Boolean).filter(([, d]) => d).flatMap(([t, d]) => [yap('dt', {}, t), yap('dd', {}, bas(d))])),
       yap('p', {className: 'renkler'}, yap('span', {}, nokta(y.hex), 'Rengi: ' + y.renk + (y.dogru ? '' : ' (doğrulanmadı)'))), yap('div', {className: 'karar'}, ...dugme), a);
     k.dataset.evren = y.ad; k.dataset.b = liste('eklenemez').includes(y) ? 'eklenemez' : 'eklenecek'; y.kart = k; return k;
   }));
@@ -210,6 +215,8 @@ function bolumAc(id) {
   for (const k of $('evrenliste').children) k.style.display = k.dataset.b === id ? '' : 'none';
   // Seçeneklerin yanındaki sayı açık listenindir; o listede hiç olmayan seçenek görünmez
   if (!dis) for (const k in SECIM) SECIM[k].slice(1).forEach(([ad, bak], i) => { const o = $(k).options[i + 1], n = L.filter(bak).length; o.textContent = k === 'notu' ? ad : `${ad} (${n})`; o.hidden = o.disabled = !n && k !== 'notu'; if (!n && k !== 'notu' && $(k).value === String(i + 1)) $(k).value = '' });
+  // Tek seçeneği kalan süzgeç işe yaramaz, görünmez
+  if (!dis) for (const k in SECIM) $(k).hidden = [...$(k).options].filter(o => !o.hidden).length < 3;
   document.body.classList.toggle('tek', dis); suzgec();
   if (!dis && yeri(secili || {}) !== id && L.length && genis.matches) sec(L[0]);
 }
@@ -266,14 +273,14 @@ async function kopyala(m) {
   try { await navigator.clipboard.writeText(m); return true } catch { const a = yap('textarea', {value: m}); document.body.append(a); a.select(); const o = document.execCommand('copy'); a.remove(); return o }
 }
 function csv() {
-  const bas = ['No', 'Ad', 'Uyum', 'Oyundaki işi', 'Bizde ne yapar'], bolum = b => bilgi(b).flatMap(([g, L]) => L.filter(([ad]) => !/^(Ders görevi|Güçlü yanı|Farkı|Aynı ad|Eksik kalan|Önerimiz|Neden)$/.test(ad)).map(([ad, d]) => [g + ': ' + ad, d || YOK]));
+  const bas = ['No', 'Ad', 'Uyum', 'Oyundaki işi', 'Bizde ne yapar'], bolum = b => bilgi(b).flatMap(([g, L]) => L.filter(([ad]) => !/^(Ders görevi|Güçlü yanı|Farkı|Aynı ad|Önerimiz|Renk nereden)$/.test(ad)).map(([ad, d]) => [g + ': ' + ad, d || YOK]));
   const h = d => '"' + String(d).replaceAll('"', '""') + '"', L = [[...bas, 'Aile', 'Kitap bölümü', ...bolum(B[0]).map(x => x[0]), 'Farkı', 'Güçlü yanı', 'Ders görevi'], ...B.map(b => [b.no, b.ad, b.k?.uyum || BEKLE, b.tur, b.ne, V.aile[b.aile].ad, b.bolum, ...bolum(b).map(x => x[1]), b.k?.fark || YOK, b.guclu || YOK, b.gorev || YOK])];
   return '\ufeff' + L.map(s => s.map(h).join(';')).join('\r\n');
 }
 
 // Kurulum
 $('tarih').textContent = 'Güncelleme: ' + V.tarih;
-$('ozet').append(...[['Evrenin büyüleri', liste('evren').length], ['Bize özgü', liste('ozgu').length], ['Eklenecek', V.evren.length], ['Eklenemeyen', V.olmaz ? V.olmaz.length : BEKLIYOR], ['Efekt kalitesi', B.some(b => b.ef?.kalite) ? [3, 2, 1].map(n => KALITE[n].toLocaleLowerCase('tr') + ' ' + B.filter(b => b.ef?.kalite === n).length).join(', ') : BEKLIYOR]].map(([a, n], i) => yap('div', {className: i === 4 ? 'ayri' : ''}, yap('dt', {}, a), yap('dd', {}, String(n)))));
+$('ozet').append(...[['Evrenin büyüleri', liste('evren').length], ['Bize özgü', liste('ozgu').length], ['Eklenecek', V.evren ? V.evren.length : BEKLIYOR], ['Eklenemeyen', V.olmaz ? V.olmaz.length : BEKLIYOR], ['Efekt kalitesi', B.some(b => b.ef?.kalite) ? [3, 2, 1].map(n => KALITE[n].toLocaleLowerCase('tr') + ' ' + B.filter(b => b.ef?.kalite === n).length).join(', ') : BEKLIYOR]].map(([a, n], i) => yap('div', {className: i === 4 ? 'ayri' : ''}, yap('dt', {}, a), yap('dd', {}, String(n)))));
 $('bolumler').append(...Object.entries(BOLUM).map(([k, [ad]]) => { const a = yap('a', {href: '#' + k}, ad); a.dataset.b = k; return a }));
 for (const b of B) { b.kart = kart(b); b.satir = yap('tr', {onclick: () => sec(b, true)}, ...SUTUN.map(([k, , y]) => yap('td', {}, k === 'ad' ? yap('button', {type: 'button', textContent: b.ad}) : k === 'evrenrenk' ? nokta(b.k?.hex) : k === 'bizrenk' ? nokta(b.k?.bizHex || b.renk) : '', k === 'ad' ? '' : String(y(b))))); if (dolu(b)) isaretle(b) }
 $('kartlar').append(...B.map(b => b.kart));
