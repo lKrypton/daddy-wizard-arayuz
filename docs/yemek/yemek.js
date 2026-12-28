@@ -46,7 +46,7 @@ function secenek(kutu, liste) {
 }
 
 // Lokma lokma canlandırma. Aşama kuralı oyundakiyle aynı: kalan üçte birse son, üçte ikiyse yarım.
-let secili, kalan = 0, durum = 'canta', mesgul = 0, sesli = hatirla('ses') !== false, zamanlar = [];
+let secili, kalan = 0, durum = 'canta', mesgul = 0, sesli = hatirla('ses') !== false, zamanlar = [], onden = [];
 const sesler = {};
 const sonra = (ms, is) => zamanlar.push(setTimeout(is, ms));
 function basamak(y, n) {
@@ -115,7 +115,9 @@ function isir() {
 function koy() { if (!mesgul && durum === 'elde') { durum = 'canta'; ciz() } }
 function sec(id, ac) {
   zamanlar.forEach(clearTimeout); zamanlar = []; mesgul = 0; delete $('tepsi').dataset.h; $('nefes').className = '';
-  secili = id; const y = Y[id]; kalan = y.lokma; durum = ac ? 'elde' : 'canta';
+  secili = id; const y = Y[id];
+  onden = [y.resim, y.kap?.resim, ...y.asama.map(a => kare(id, a))].filter(Boolean).map(src => Object.assign(new Image(), {src})); // Lokmada resim beklenmesin
+  kalan = y.lokma; durum = ac ? 'elde' : 'canta';
   for (const k of $('kartlar').children) k.classList.toggle('secik', k.dataset.id === id);
   $('ayrinti').replaceChildren(yap('h2', {}, y.ad), y.ne ? yap('p', {}, y.ne) : '', satirlar(
     ['Yeme biçimi', y.bicim], ['Hareket', y.anlat], ['Bugün', y.bugun && 'Modeli oyuna konana kadar: ' + kucuk(y.bugun) + '.'],
