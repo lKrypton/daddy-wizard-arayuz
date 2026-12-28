@@ -65,7 +65,20 @@ const folioMarks=[
   'mirror moon bolt shield quill drop leaf bond fire',
   'bark bond spiral mirror drop quill tide star shell',
   'needle drop fire mirror leaf star spiral quill moon',
-  'quill bolt'
+  'quill bolt shield shell mirror shield quill bond star',
+  'eye moon bolt needle star bolt needle fire bolt',
+  'needle star tide drop spiral frost drop star tide',
+  'ash fire drop ash quill fire ash drop spiral',
+  'quill bolt frost drop fire bark bond leaf bark',
+  'spiral needle leaf shell eye mirror moon eye tide',
+  'quill spiral leaf bark quill bond tide spiral bolt',
+  'shield bond mirror shell star bark tide needle quill',
+  'spiral bolt leaf needle bark leaf star bond moon',
+  'bark bolt mirror moon ash tide bond eye shield',
+  'quill shell needle star bolt drop star needle bolt',
+  'leaf star needle bolt star needle bolt spiral shield',
+  'mirror moon ash fire quill needle eye quill tide',
+  'star moon'
 ].flatMap(row=>row.split(' '));
 function etching(c,id,p,ink){
   const motif=folioMarks[id-9],page=Math.floor(id/9);
