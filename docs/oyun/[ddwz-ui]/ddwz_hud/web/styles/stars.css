@@ -1,0 +1,43 @@
+/* Lettering, keys and lessons are shared with flask.css. */
+.stars .emblem .moon{width:68px;height:80px}
+.stars .bio{gap:.13em}
+.stars .store{height:14px;--star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14' preserveAspectRatio='none'%3E%3Cpath d='M0 7Q5 6 6 0Q7 6 12 7Q7 8 6 14Q5 8 0 7'/%3E%3C/svg%3E");
+ -webkit-mask:var(--star) 0 center/20% 100% repeat-x,linear-gradient(black,black) center/100% 2px no-repeat;background:var(--faint)}
+.stars .store b{background:currentColor}
+.stars .store:after{content:'';position:absolute;top:0;left:0;width:100%;height:100%;
+ background:var(--edge);-webkit-mask:linear-gradient(black,black),var(--star) 0 center/20% 64% repeat-x;-webkit-mask-composite:xor}
+.stars .aim{bottom:0}
+.stars .gauges{position:absolute;left:246px;top:51px;width:280px;display:flex;flex-wrap:wrap;gap:3.5px 0}
+.stars .gauge{display:flex;align-items:center;width:100%;height:32px;position:relative}
+.stars .value{gap:6px}
+.stars .value .icon{width:24px;height:24px}
+.stars .value span{order:1}
+.stars .trail{width:200px}
+.stars .trail .lit{transition:opacity 380ms ease-out,transform 380ms cubic-bezier(.22,.8,.3,1)}
+.stars .warn .trail{animation:stars-twinkle .8s ease-in-out}
+.stars .slot.back:not(.cool) .ring path:nth-last-child(-n+2){animation:stars-twinkle .61s ease-in-out}
+.stars .slot.back:not(.cool) .ring path:last-child{animation-delay:.1s}
+@keyframes stars-twinkle{24%{opacity:.64}}
+.stars .gauge:not(.need):before{content:'';position:absolute;right:calc(100% + 8px);width:25px;height:1px;
+ background:var(--paper);box-shadow:0 1px 2px var(--edge);transform-origin:right;transform:rotate(var(--angle,0deg))}
+.stars .hp{--angle:-18deg}
+.stars .mana{--angle:17deg}
+.stars .need{width:80px}
+.stars .need .trail{position:absolute;top:100%;width:70px}
+.stars:not(.no-numbers) .need:not(.low) .trail{display:none}
+.stars .low .value span{color:var(--hp);font-weight:780}
+.stars .flip .gauges{left:auto;right:246px;flex-direction:row-reverse}
+.stars .flip .gauge,.stars .flip .value{flex-direction:row-reverse}
+.stars .flip .trail{transform:scaleX(-1)}
+.stars .flip .gauge:not(.need):before{right:auto;left:calc(100% + 8px);transform-origin:left;transform:rotate(calc(-1 * var(--angle,0deg)))}
+.stars.bare .gauges{left:0}
+.stars.bare .flip .gauges{left:auto;right:0}
+.stars.bare .gauge:not(.need):before{display:none}
+.stars .spells{gap:20px;padding-top:34px}
+.stars .belt{gap:14.6px}
+.stars .potions{flex-direction:column}
+.stars .potions .ready{height:57px;padding:0}
+.stars .potions img{width:62px;height:62px;top:-2px}
+.stars .potions b{bottom:10px}
+.stars .potions:before{height:100%;width:1px;left:-4px;bottom:0;background:linear-gradient(transparent,var(--gold),transparent)}
+.stars .potions.side-l:before{left:auto;right:-4px}

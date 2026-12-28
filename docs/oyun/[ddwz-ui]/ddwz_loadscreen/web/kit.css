@@ -1,0 +1,8 @@
+@font-face{font-family:Book;src:url(fonts/CormorantGaramond.ttf);font-weight:300 700}
+@font-face{font-family:Book;src:url(fonts/CormorantGaramond-Italic.ttf);font-weight:300 700;font-style:italic}
+@font-face{font-family:Inter;src:url(fonts/Inter.ttf);font-weight:100 900}
+:root{
+ --ddwz-paper:#fcf3e1;--ddwz-dim:#c0cbc5;--ddwz-gold:#efc889;--ddwz-night:#09171c;
+ --ddwz-teal:#13292a;--ddwz-sea:#aacdc4;--ddwz-rust:#a14832;--ddwz-mana:#9acbe5;
+ --ddwz-book:Book,Georgia,serif;--ddwz-ui:Inter,sans-serif
+}

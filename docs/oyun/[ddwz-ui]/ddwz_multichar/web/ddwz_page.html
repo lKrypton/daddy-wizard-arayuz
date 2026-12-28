@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tr">
+<head><script src="../../../kopru.js"></script>
+<meta charset="UTF-8">
+<title>Daddy Wizard</title>
+<style>
+@font-face{font-family:Book;src:url(../../../[ddwz-core]/ddwz_ui/web/fonts/CormorantGaramond-Italic.ttf);font-style:italic;font-weight:300 700}
+*{margin:0}
+body{overflow:hidden;background:#e4cc98}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="surface" width="384" height="576"></canvas>
+<script src="lang.js"></script>
+<script src="register.js"></script>
+<script>
+'use strict';
+const canvas=document.getElementById('surface'),token=Number(new URLSearchParams(location.search).get('run'));
+let state={name:'',ink:[]};
+function paint(){paintLetter(canvas,state)}
+window.addEventListener('message',e=>{if(typeof e.data?.name==='string'){state=e.data;paint()}});
+paint();document.fonts.ready.then(paint);
+if(location.protocol==='https:'&&location.hostname==='cfx-nui-ddwz_multichar'&&token){
+ fetch('https://ddwz_multichar/ddwzPageReady',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})}).catch(()=>{});
+}
+</script>
+</body>
+</html>

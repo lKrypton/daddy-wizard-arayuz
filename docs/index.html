@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daddy Wizard · Arayüzler</title>
+<meta name="description" content="Oyunun bütün ekranları tarayıcıda: her durumu ve animasyonu dene, not al.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="icon" href="simge.svg" type="image/svg+xml">
+<link rel="preload" href="yazi/Archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="stil.css">
+<script src="veri.js" defer></script>
+<script src="kabuk.js" defer></script>
+<script src="ekranlar/ortak.js" defer></script>
+<script src="ekranlar/hud.js" defer></script>
+<script src="ekranlar/canta.js" defer></script>
+<script src="ekranlar/sohbet.js" defer></script>
+<script src="ekranlar/menuler.js" defer></script>
+<script src="ekranlar/digerleri.js" defer></script>
+<script src="ekranlar/hepsi.js" defer></script>
+</head>
+<body>
+<nav id="sol" aria-label="Ekranlar">
+  <a class="ad" href="#hepsi">Daddy Wizard</a>
+  <div id="liste"></div>
+  <div class="kardes"><a href="https://lkrypton.github.io/daddy-wizard-harita/">Harita sitesi</a><a href="https://lkrypton.github.io/daddy-wizard-altyapi/">Altyapı sitesi</a><span id="tarih"></span></div>
+</nav>
+<main id="orta">
+  <div id="ust">
+    <div class="secim" id="vakit" role="group" aria-label="Günün saati"></div>
+    <div class="secim" id="yer" role="group" aria-label="Yer"></div>
+    <div class="secim resimli" id="zor" role="group" aria-label="Zor arka planlar"></div>
+  </div>
+  <div id="alan"><div id="sahne"><div id="arka"></div><div id="figur" hidden></div><div id="kareler"></div></div></div>
+  <div id="alt">
+    <div class="secim" id="hiz" role="group" aria-label="Hız"></div>
+    <button type="button" id="tekrar">Tekrar oynat</button>
+    <button type="button" id="yenile">Ekranı baştan aç</button>
+    <div class="secim" id="boy" role="group" aria-label="Ekran boyu"></div>
+    <button type="button" id="tam">Tam ekran</button>
+  </div>
+</main>
+<aside id="sag">
+  <header><h1 id="baslik"></h1><p id="aciklama"></p></header>
+  <div id="durumlar"></div>
+  <section id="notlar">
+    <label for="not">Not <span id="neresi"></span></label>
+    <textarea id="not" rows="3" placeholder="Neyi değiştirelim?"></textarea>
+    <div class="sira"><button type="button" id="ekle">Notu ekle</button><button type="button" id="kopyala" disabled>Notları kopyala</button></div>
+    <ol id="defter"></ol>
+  </section>
+</aside>
+</body>
+</html>

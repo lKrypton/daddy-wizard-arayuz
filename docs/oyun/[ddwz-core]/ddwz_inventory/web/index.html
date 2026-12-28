@@ -1,0 +1,24 @@
+<!doctype html>
+<html><head><script src="../../../kopru.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+  const kit = typeof GetParentResourceName === 'function' ? '../../ddwz_ui/web/' : '../../ddwz_ui/web/'
+  document.write('<link rel="stylesheet" href="' + kit + 'kit.css"><script src="' + kit + 'pen.js"><\/script>')
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="ddwz-inventory" hidden>
+  <section id="ddwz-stage">
+    <div id="view"></div>
+    <div id="notice" class="ddwz-feedback" role="status"></div>
+  </section>
+  <div id="over"></div>
+</div>
+<div id="gained"></div>
+<script src="motion.js"></script>
+<script src="sounds.js"></script>
+<script src="bags.js"></script>
+<script src="app.js"></script>
+</body></html>

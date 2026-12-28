@@ -1,0 +1,14 @@
+{
+  "loading": "Akademiye bağlanılıyor",
+  "ready": "Kayıt defteri açılıyor",
+  "hints": "Saha notları",
+  "tips": [
+    "İksirlerini çantanın ilk beş yuvasına koy. Böylece çantanı açmadan içebilirsin.",
+    "Yanındaki birine eşya vermek için çantanı açıp eşyayı seç.",
+    "Kitabından bir büyü seç. Onu boş bir yuvaya ya da başka bir büyünün yerine atayabilirsin."
+  ],
+  "next": "Sonraki saha notu",
+  "prev": "Önceki saha notu",
+  "late": "Kayıt defteri zamanında açılmadı. Hata kodu:",
+  "frozen": "Oyun arayüzü durdu. F8 tuşuna bas, quit yaz ve yeniden bağlan. Hata kodu:"
+}

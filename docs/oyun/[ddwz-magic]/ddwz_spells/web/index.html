@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><script src="../../../kopru.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title></title>
+<script>
+  const demo = typeof GetParentResourceName !== 'function' && new URLSearchParams(location.search).has('demo');
+  const kit = typeof GetParentResourceName === 'function' ? '../../../[ddwz-core]/ddwz_ui/web/' : '../../../[ddwz-core]/ddwz_ui/web/';
+  const css = document.createElement('link');
+  css.rel='stylesheet'; css.href=kit+'kit.css'; document.head.appendChild(css);
+  const artFile=document.createElement('script');
+  artFile.src=kit+'pen.js';
+  const ink=new Promise(resolve=>artFile.onload=resolve);
+  document.head.appendChild(artFile);
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage" hidden></main>
+<template id="book-template">
+  <section class="book">
+    <header>
+      <h1 data-label="book"></h1>
+      <nav>
+        <button data-set><kbd>Q</kbd></button>
+        <button class="set" data-set="1" data-label="set1"></button>
+        <button class="set" data-set="2" data-label="set2"></button>
+        <button data-set><kbd>E</kbd></button>
+      </nav>
+      <div class="side">
+        <span data-label="stowed"></span>
+        <button data-practice class="drill">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M3 27L22 11 6 30ZM8 23L10 25M11 20L13 22M25 2V6M26 10H30M19 7L16 4M25 16L28 19"/>
+          </svg>
+          <span></span>
+        </button>
+      </div>
+    </header>
+    <div class="chapters"></div>
+    <div class="shelf">
+      <div class="tools">
+        <label class="seek">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+          <input type="search" id="seek" maxlength="42" autocomplete="off" spellcheck="false">
+          <kbd>/</kbd>
+        </label>
+        <div class="folios">
+          <button data-turn="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12 15 19"/></svg></button>
+          <span></span>
+          <button data-turn="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12 9 19"/></svg></button>
+        </div>
+      </div>
+      <div class="spells"></div>
+    </div>
+    <article class="chapter">
+      <div class="sigil"></div>
+      <div class="kind"></div>
+      <h2></h2>
+      <p class="description"></p>
+      <p class="hint"></p>
+      <div class="facts"></div>
+      <div class="kind assignment"></div>
+      <div class="assign"></div>
+    </article>
+    <footer>
+      <span><kbd>←</kbd><kbd>→</kbd><span data-label="choose"></span></span>
+      <span><kbd>6</kbd>–<kbd>9</kbd><span data-label="assign"></span></span>
+      <span><kbd>Q</kbd><kbd>E</kbd><span data-label="swap"></span></span>
+      <span class="paging"><kbd>Pg↑</kbd><kbd>Pg↓</kbd><span data-label="pages"></span></span>
+      <button data-close><kbd>Esc</kbd><span data-label="exit"></span></button>
+    </footer>
+  </section>
+</template>
+<script>
+  if(typeof GetParentResourceName==='function' && location.protocol==='https:'){
+    const foley=document.createElement('script');
+    foley.src='foley.js';
+    document.head.appendChild(foley);
+  }
+</script>
+<script src="app.js"></script>
+</body></html>

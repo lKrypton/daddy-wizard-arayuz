@@ -1,0 +1,14 @@
+{
+  "loading": "Connecting to the academy",
+  "ready": "Opening the register",
+  "hints": "Field notes",
+  "tips": [
+    "Keep your potions in the first five satchel slots to use them without opening a menu.",
+    "Open your satchel to give an item to someone standing nearby.",
+    "Choose a spell in your spellbook and bind it to an empty or occupied slot."
+  ],
+  "next": "Next field note",
+  "prev": "Previous field note",
+  "late": "The register did not open in time. Error code:",
+  "frozen": "The game interface stopped. Press F8, type quit and connect again. Error code:"
+}

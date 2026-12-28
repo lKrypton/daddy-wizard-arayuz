@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head><script src="../../../kopru.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daddy Wizard</title>
+  <script>
+    const nativeUI = typeof GetParentResourceName === 'function';
+    const kit = nativeUI ? '../../../[ddwz-core]/ddwz_ui/web/' : '../../../[ddwz-core]/ddwz_ui/web/';
+    document.write('<link rel="stylesheet" href="'+kit+'kit.css"><script src="'+kit+'pen.js"><\/script>');
+  </script>
+  <link rel="stylesheet" href="register.css">
+  <script defer src="lang.js"></script>
+  <script defer src="register.js"></script>
+  <script defer src="pages.js"></script>
+</head>
+<body hidden>
+  <main id="stage">
+    <header>
+      <div class="brand">Daddy Wizard</div>
+      <small id="academy"></small>
+    </header>
+    <aside>
+      <small id="register"></small>
+      <h1 id="heading"></h1>
+      <div id="names"></div>
+    </aside>
+    <div id="portrait" aria-hidden="true">
+      <canvas id="page-preview" width="384" height="576"></canvas>
+      <div id="paper" hidden>
+        <div id="mark"></div>
+        <span id="initials"></span>
+      </div>
+    </div>
+    <div id="right">
+      <article id="bio" hidden>
+        <small id="details"></small>
+        <h2 id="full-name"></h2>
+        <div id="facts"></div>
+        <button type="button" class="primary" id="enter"></button>
+      </article>
+      <form id="new" hidden novalidate>
+        <div class="letter-head"><small id="new-entry"></small><i aria-hidden="true">W</i><small id="folio"></small></div>
+        <h2 id="create"></h2>
+        <div class="pair">
+          <label><span id="first-label"></span><input name="firstname" maxlength="50" autocomplete="off" required></label>
+          <label><span id="last-label"></span><input name="lastname" maxlength="50" autocomplete="off" required></label>
+        </div>
+        <label class="nationality">
+          <span id="country-label"></span>
+          <input name="nationality" maxlength="50" autocomplete="off" required>
+          <div id="suggest" hidden></div>
+        </label>
+        <label><span id="birth-label"></span><input name="birthdate" maxlength="10" inputmode="numeric" autocomplete="off" required></label>
+        <div class="gender"><span id="gender-label"></span>
+          <button data-gender="0" type="button"></button><button data-gender="1" type="button"></button>
+        </div>
+        <div class="sign-row">
+          <div><canvas id="signature" width="640" height="128"></canvas><em id="sig-example"></em></div>
+          <div><small id="signature-label"></small><button type="button" id="clear-ink"></button></div>
+        </div>
+        <button type="submit" class="primary" id="submit"><i id="wax" aria-hidden="true">W</i><span id="seal-label"></span></button>
+      </form>
+      <div id="status" role="status"></div>
+      <button id="retry" class="primary" hidden></button>
+    </div>
+    <footer>
+      <div id="navigate"></div>
+      <div id="turn"></div>
+      <div id="return"></div>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,172 @@
+/* Shared by all styles: the stage, colours, text sizes, how parts rest and fade. */
+*{box-sizing:border-box}
+html{font-size:16.5px}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:transparent}
+body{user-select:none}
+[hidden]{display:none!important}
+body{
+ --paper:var(--ddwz-paper);--gold:var(--ddwz-gold);--night:var(--ddwz-night);
+ --edge:rgba(9,23,28,.78);--faint:rgba(252,243,225,.36);
+ --hp:#fb8f7c;--mana:#85d2ff;--armour:var(--ui-mark);--hunger:#efc889;--thirst:#7fdcc6;
+ --tint:var(--ddwz-sea);
+ --line:linear-gradient(90deg,transparent,var(--gold),transparent);
+ --shadow:0 1px 2px var(--night),0 0 3px var(--night),1px 0 1.4px var(--edge),-1px 0 1.4px var(--edge),0 -1px 1.4px var(--edge);
+}
+#stage{
+ position:absolute;top:0;left:0;transform-origin:0 0;isolation:isolate;
+ color:var(--paper);font-family:var(--ui-font);font-variant-numeric:tabular-nums;
+ text-shadow:var(--shadow);pointer-events:none;transition:opacity .16s
+}
+#stage.swap{opacity:0}
+#veil{position:absolute;pointer-events:none}
+body[data-contrast=soft]{--edge:rgba(9,23,28,.55);--shadow:0 1px 2px var(--night),0 0 2px var(--edge)}
+body[data-contrast=strong]{--edge:rgba(5,14,18,.95);--faint:rgba(252,243,225,.5);
+ --shadow:0 0 2px var(--night),0 0 3px var(--night),0 1px 3px var(--night),1px 0 2px var(--night),-1px 0 2px var(--night),0 -1px 2px var(--night),0 0 6px var(--edge)}
+body[data-house=eagle]{--tint:var(--ddwz-mana)}
+body[data-house=lion]{--tint:var(--hp)}
+body[data-house=badger]{--tint:var(--ddwz-gold)}
+body[data-accent=rose],.art[data-accent=rose]{--gold:#f3a9b4}
+body[data-accent=sky],.art[data-accent=sky]{--gold:#a5d5f2}
+body[data-accent=mint],.art[data-accent=mint]{--gold:#a6dfc3}
+body[data-accent=violet],.art[data-accent=violet]{--gold:#cdb7f4}
+body[data-accent=ivory],.art[data-accent=ivory]{--gold:#f6ead0}
+body[data-accent=house],.art[data-accent=house]{--gold:var(--tint)}
+.part{position:absolute;width:max-content;opacity:var(--alpha,1);transition:opacity .35s;font-size:calc(16.5px*var(--t,1));font-weight:550;line-height:1.24;white-space:nowrap}
+.part.idle,.gauge.away{opacity:0}
+.part.blank{visibility:hidden}
+.editing .part.idle,.editing .gauge.away{opacity:.55}
+.editing .part.off,.editing .gauge.off{opacity:.28}
+.editing:not(.clear) .part.under{opacity:.16}
+.gauge{transition:opacity .35s}
+#stage:not(.editing) .gauge.off{display:none}
+.no-numbers .value span,.no-role .role,.no-house .house,.no-money .money,.no-weather .weather,.no-clock .clock,
+.no-waypoint .waypoint,.no-season .season,.no-ident .ident,.no-online .online,.no-ident.no-online .tally,.no-bank .vault,.no-mark .aim,.no-breath .breath,.no-degrees .compass>b,.bare .map{display:none!important}
+svg{display:block;overflow:visible;fill:none;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.icon{width:1.22em;height:1.22em}
+.town{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:50%}
+kbd{display:inline-flex;align-items:center;justify-content:center;font:610 1em/1 var(--ui-font);
+ min-width:1.72em;height:1.72em;padding:0 .3em;border-radius:50%;
+ box-shadow:inset 0 0 0 1px var(--faint),0 0 0 1px var(--edge);background:var(--edge);color:var(--paper)}
+/* Two washes meet at the corners and fade well before the centre. */
+#edge i{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;pointer-events:none;
+ --wash:#861a29a6,#be433c55 19%,#d65b431c 48%,transparent;
+ background:linear-gradient(90deg,var(--wash)) left/6% 100%,linear-gradient(-90deg,var(--wash)) right/6% 100%,
+ linear-gradient(var(--wash)) top/100% 9%,linear-gradient(0deg,var(--wash)) bottom/100% 9%;background-repeat:no-repeat}
+#edge i:last-child{--wash:#b82d27cf,#ef795a66 20%,#db48301f 55%,transparent}
+#edge i:first-child{transition:opacity .8s}
+#edge[data-step="1"] i:first-child{opacity:calc(.42*var(--fx,.6))}
+#edge[data-step="2"] i:first-child{opacity:calc(.68*var(--fx,.6))}
+#edge[data-step="3"] i:first-child{opacity:var(--fx,.6)}
+.rim{opacity:var(--rim,1)}
+.hp,.bad .icon,.loss,.knut .icon{color:var(--hp)}
+.mana{color:var(--mana)}
+.armour,.sickle .icon{color:var(--armour)}
+.hunger{color:var(--hunger)}
+.galleon .icon,.gain,.weather .icon{color:var(--gold)}
+.thirst,.good .icon{color:var(--thirst)}
+.name,.location,.lesson strong{font:italic 650 1.88em/1.06 var(--ui-display)}
+.money,.money>span,.facts,.info,.info>span,.flight,.flight>div,.voice,.hints,.hints>span,.effect,.value,.identity{display:flex;align-items:center}
+
+/* The journey wraps between facts, keeping each number with its thread. */
+#stage .flight{max-width:22em;gap:.38em 1em;--ink:var(--gold)}
+.flight.side-c{justify-content:center}
+.flight.side-r{justify-content:flex-end}
+.flight .breath{--ink:var(--mana)}
+.flight .sprint{--ink:var(--thirst)}
+.flight .extra{--ink:var(--tint);min-width:0}
+#stage .extra>span{white-space:normal;overflow-wrap:anywhere}
+.flight .low{color:var(--hp);--ink:var(--hp)}
+.flight .icon,.store{color:var(--ink)}
+.speed span{display:inline-flex;align-items:baseline}
+.speed b{font-size:1.37em;line-height:1.1}
+.speed small{font-size:1em;margin-left:.31em;font-weight:500}
+.store{position:relative;flex:none;width:3.4em;height:10px;margin:0 .15em}
+.store b{display:block;height:100%;transform-origin:left;transition:transform .24s cubic-bezier(.22,.8,.3,1)}
+.flight .low .icon{animation:stir .7s ease-in-out}
+@keyframes stir{32%{transform:translateY(-2px) scale(1.13)}}
+
+.voice{gap:3px;--range:var(--gold)}
+.voice.side-r{flex-direction:row-reverse}
+.voice[data-level="1"]{--range:var(--thirst)}
+.voice[data-level="3"]{--range:var(--hp)}
+.voice.talking,.voice[data-level] .icon,.voice i.lit{color:var(--range)}
+.voice i{width:.24em;height:.4em;flex:none;background:var(--faint);box-shadow:0 0 0 1px var(--edge);border-radius:2px}
+.voice i:nth-of-type(2){height:.68em}
+.voice i:nth-of-type(3){height:.96em}
+.voice i.lit{background:currentColor}
+.voice[data-level="1"] i{height:.31em}
+.voice[data-level="3"] i.lit{width:.31em;height:.63em}
+.voice[data-level="3"] i:nth-of-type(2){height:.94em}
+.voice[data-level="3"] i:nth-of-type(3){height:1.24em}
+
+.role{position:relative}
+.role.on-duty:before,.role.off-duty:before{content:'';display:inline-block;width:.42em;height:.42em;margin:0 .5em .14em 0;transform:rotate(45deg);
+ box-shadow:0 0 0 1px var(--edge),inset 0 0 0 1.35px var(--gold),inset 0 0 0 2.25px var(--edge)}
+.role.on-duty:before{background:linear-gradient(135deg,var(--paper),var(--gold) 65%);box-shadow:0 0 0 1px var(--edge)}
+.no-duty .role:before{display:none!important}
+.role.shift:after{content:'';position:absolute;left:0;bottom:0;width:100%;height:1px;background:var(--line);opacity:0;animation:shift .86s ease-out}
+@keyframes shift{from{transform:scaleX(.15)}30%{opacity:1}to{transform:scaleX(1.1)}}
+.tally{display:flex;gap:1.35em;opacity:.9;font-weight:480}
+#stage:not(.no-ident) .ident:not([hidden])+.online:before{content:'';display:inline-block;margin:0 .57em .2em -.78em;width:.21em;height:.21em;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 0 1px var(--edge)}
+
+/* Without subgrid the two pouches share their parent's columns. */
+.facts{position:relative}
+.vault.blank{display:none!important}
+#stage:not(.no-bank) :is(.facts,.purse){display:grid;align-items:center;gap:.24em .7em}
+#stage:not(.no-bank) .money{display:contents}
+.money>span{justify-content:flex-start}
+.money>.galleon{grid-column:2}
+.money>.sickle{grid-column:3}
+.money>.knut{grid-column:4}
+.money>*{grid-row:1}
+.vault>*{grid-row:2}
+#stage .vault>span{opacity:.87;font-weight:480}
+.vault .chest{justify-self:end;color:var(--gold)}
+.money>b,.money>b>span{display:inline-flex;align-items:center;gap:.2em}
+.money>b{position:absolute;left:calc(100% + .8em);width:max-content;white-space:nowrap;align-self:center;gap:.32em;
+ --drift:-.6em;animation:change 1.65s ease-in-out both}
+.money>b.loss{--drift:.6em}
+/* A deposit can move both amounts at once. */
+#stage:not(.no-bank) .money>b{top:-.55em}
+#stage:not(.no-bank) .vault>b{top:.55em}
+.side-r .money>b{left:auto;right:calc(100% + .8em)}
+@keyframes change{from{opacity:0}10%,78%{opacity:1}to{transform:translateY(var(--drift));opacity:0}}
+
+.aim{position:absolute;left:0;width:17px;height:17px;visibility:hidden}
+.aim path{d:path("M0 -11Q4 -6 10 -2Q4 3 0 11Q-4 3 -10 -2Q-4 -6 0 -11ZM0 -6L-4 -2L0 3L4 -2Z");
+ fill-rule:evenodd;fill:var(--thirst);stroke:var(--night);stroke-width:1.65}
+.waypoint .icon{color:var(--thirst)}
+.aim{margin-bottom:5px;transition:opacity .16s}
+.aimed .aim{opacity:0}
+.aimed .needle{--gold:var(--thirst);color:var(--thirst)}
+.logo img{display:block;max-width:180px;max-height:72px;opacity:.84}
+.effect time:after{transition:transform 1s linear}
+#stage.mono .icon{color:var(--paper)}
+@media(prefers-reduced-motion:no-preference){
+ :where(body:not(.calm,.light) #stage:not(.no-pulse)) .gauge.low .icon{animation:pulse 3s ease-in-out infinite}
+ :where(body:not(.calm,.light)) .critical:not(.no-pulse) .hp .icon{animation:beat 2.7s ease-in-out infinite}
+}
+@keyframes pulse{50%{opacity:.62}}
+@keyframes beat{16%{opacity:.61}31%{opacity:1}45%{opacity:.78}64%{opacity:1}}
+
+/* Keep crisp contours and the lesson clock in economy mode. */
+.light #stage,.light #stage .lesson{text-shadow:0 1px var(--night),0 -1px var(--night),1px 0 var(--night),-1px 0 var(--night)}
+.light #stage :is(.bearing i,.ready i),.light #stage:is(.flask,.stars) .coin-icon,
+.light #stage .house:before,.light #stage .effect time:after{box-shadow:0 0 0 1px var(--edge)}
+.light #stage :is(.facts,.strip,.voice,.mission,.belt,.potions):before,.light #stage .place:after,
+.light #stage .card b,.light #stage .options span:before,.light #stage .gauge:before{box-shadow:none}
+.light #stage .marked:before,.light #stage kbd{box-shadow:inset 0 0 0 1px var(--paper),0 0 0 1px var(--edge)}
+.light #stage :not(.card b,.money>b),.light #stage :before,.light #stage :after{animation:none!important}
+/* The pouch removes its change on animationend, even when the text stands still. */
+.light .money>b,.calm .money>b{animation:hold 0s 1.65s!important}
+@keyframes hold{from,to{opacity:1}}
+/* The black bars of the cinematic mode. */
+#bars i{position:absolute;left:0;right:0;height:calc(var(--bars)*2);background:#000}
+#bars i:first-child{top:0}#bars i:last-child{bottom:0}
+.calm *,.calm :after{transition:none!important;animation-duration:.01s!important}
+.calm .flight .low .icon,.calm .role.shift:after{animation:none}
+@media(prefers-reduced-motion:reduce){
+ *,:after{transition:none!important;animation-duration:.01s!important}
+ .money>b{animation:hold 0s 1.65s!important}
+ .flight .low .icon,.role.shift:after{animation:none}
+}

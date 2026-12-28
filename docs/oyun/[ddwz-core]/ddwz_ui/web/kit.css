@@ -1,0 +1,42 @@
+@font-face{font-family:Book;src:url(fonts/CormorantGaramond.ttf);font-weight:300 700}
+@font-face{font-family:Book;src:url(fonts/CormorantGaramond-Italic.ttf);font-weight:300 700;font-style:italic}
+@font-face{font-family:Inter;src:url(fonts/Inter.ttf);font-weight:100 900}
+:root{
+ --ddwz-paper:#fcf3e1;--ddwz-dim:#c0cbc5;--ddwz-gold:#efc889;--ddwz-night:#09171c;
+ --ddwz-teal:#13292a;--ddwz-sea:#aacdc4;--ddwz-rust:#a14832;--ddwz-mana:#9acbe5;
+ --ddwz-book:Book,Georgia,serif;--ddwz-ui:Inter,sans-serif
+}
+/* Tokens for the standalone interface. */
+:root {
+ --ui-ink: #f4f5f7;
+ --ui-soft: #b3b7c0;
+ --ui-quiet: #90949e;
+ --ui-base: #16181d;
+ --ui-layer: #22252c;
+ --ui-active: #363b46;
+ --ui-mark: #ced6e6;
+ --ui-shade: rgba(6, 8, 12, .38);
+ --ui-radius: .8rem;
+ --ui-gap: .7rem;
+ --ui-pad: 1.35rem;
+ --ui-size: clamp(14px, 1.47vh, 20px);
+ --ui-heading: 2.15rem;
+ --ui-small: .87rem;
+ --ui-panel: 31rem;
+ --ui-wheel: min(35rem, 71vh, 76vw);
+ --ui-font: var(--ddwz-ui);
+ --ui-display: var(--ddwz-book);
+}
+/* A temporary line of feedback above the world, shared with the browser lab. */
+.ddwz-feedback{
+ position:absolute;left:50%;transform-origin:top center;
+ transform:translateX(-50%) scale(var(--flash-scale,1));pointer-events:none;
+ width:max-content;max-width:90%;text-align:center;overflow-wrap:anywhere;
+ color:var(--ddwz-paper);font:600 26px/1.2 var(--ddwz-book);text-shadow:0 2px 4px #010714;
+}
+.ddwz-feedback:not(:empty){
+ padding:19px 96px 23px;
+ background:var(--ddwz-pin) 45px center/36px no-repeat,var(--ddwz-pin) right 45px center/36px no-repeat,
+  var(--ddwz-finial) center bottom/88% 26px no-repeat,
+  radial-gradient(ellipse closest-side,#081520f7 54%,#071420c4 78%,transparent);
+}

@@ -1,0 +1,212 @@
+/* The two designs share their lettering, keys and lesson drawings. */
+.flask .side-r,.stars .side-r{text-align:right;--align:end;--from:right}
+.flask .side-c,.stars .side-c{text-align:center;--align:center;--from:center}
+.flask .identity,.stars .identity{width:max-content;max-width:620px;gap:12px}
+.flask .identity.side-l,.stars .identity.side-l{flex-direction:row-reverse}
+.flask .identity.side-c,.stars .identity.side-c{flex-direction:column-reverse;gap:4px}
+.flask .bio,.stars .bio{display:grid;justify-items:var(--align,start);gap:.22em;min-width:0}
+.flask .name,.stars .name,.flask .role,.stars .role,.flask .house,.stars .house,
+.flask .location,.stars .location,.flask .effect span,.stars .effect span,
+.flask .lesson,.stars .lesson{white-space:normal;overflow-wrap:anywhere}
+.flask .facts,.stars .facts,.flask .money,.stars .money,.flask .info,.stars .info,.flask .flight,.stars .flight{
+ gap:.7em;flex-wrap:wrap;justify-content:var(--align,start)}
+.flask .money>span,.stars .money>span,.flask .info>span,.stars .info>span,
+.flask .flight>div,.stars .flight>div,.flask .effect,.stars .effect{gap:.37em}
+.flask .house,.stars .house{color:var(--tint);display:flex;align-items:center;gap:.45em}
+.flask .house:before,.stars .house:before{content:'';flex:none;width:.43em;height:.43em;background:currentColor;
+ transform:rotate(45deg);box-shadow:0 0 2px 1px var(--edge)}
+.flask .facts,.stars .facts{position:relative;min-width:0;max-width:100%}
+.flask .coin-icon,.stars .coin-icon{width:.86em;height:.86em;border-radius:50%;
+ background:linear-gradient(135deg,var(--paper),currentColor 50%,var(--night) 150%);
+ box-shadow:0 0 1px 1px var(--night),inset 0 0 0 1px currentColor,inset 0 0 0 2px var(--edge)}
+.flask .coin-icon path,.stars .coin-icon path{display:none}
+.flask .hints,.stars .hints{gap:1.35em;font-weight:510;width:max-content}
+.flask .hints>span,.stars .hints>span{gap:.42em}
+.flask kbd,.stars kbd{min-width:1.6em;height:1.6em;box-shadow:inset 0 0 0 1px var(--paper),0 0 2px 1px var(--edge)}
+.flask .hints>span:first-child kbd,.stars .hints>span:first-child kbd{min-width:2.35em;height:2.35em}
+.flask .hints>span:last-child kbd,.stars .hints>span:last-child kbd{min-width:1.9em;height:1.9em}
+
+.flask .compass,.stars .compass{width:500px;height:calc(31px + 2.9em)}
+.flask .strip,.stars .strip{height:calc(1.4em + 18px);overflow:hidden;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.flask .band,.stars .band{position:relative;left:50%;display:flex;width:max-content;will-change:transform}
+.flask .bearing,.stars .bearing{position:relative;width:135px;display:flex;align-items:flex-end;height:calc(1.4em + 13px)}
+.flask .bearing em,.stars .bearing em{position:absolute;top:0;left:0;transform:translateX(-50%);font:650 1.08em/1.45 var(--ui-font)}
+.flask .bearing .minor,.stars .bearing .minor{font-size:1em;line-height:1.69;font-weight:540}
+.flask .bearing i,.stars .bearing i{flex:none;width:1.25px;height:5px;margin-right:13.75px;
+ background:var(--paper);box-shadow:0 0 2px 1px var(--edge)}
+.flask .bearing i.major,.stars .bearing i.major{height:9px}
+.flask .bearing i.first,.stars .bearing i.first{width:10px;height:13px;margin:0 10px -2px -5px;
+ background:var(--edge);position:relative;box-shadow:none;
+ clip-path:polygon(50% 0,70% 32%,100% 50%,70% 68%,50% 100%,30% 68%,0 50%,30% 32%)}
+.flask .bearing .first:after,.stars .bearing .first:after{content:'';position:absolute;left:1px;top:1px;width:8px;height:11px;background:var(--gold);
+ clip-path:polygon(50% 0,65% 36%,100% 50%,65% 64%,50% 100%,35% 64%,0 50%,35% 36%)}
+.flask .needle,.stars .needle{position:absolute;top:calc(1.4em + 9px);width:100%}
+.flask .compass>b,.stars .compass>b{position:absolute;left:50%;top:calc(1.4em + 31px);transform:translateX(-50%)}
+
+.flask .map,.stars .map,.flask .rim,.stars .rim,.flask .ring,.stars .ring{position:absolute;top:0;left:0;width:100%;height:100%}
+.flask .flip .rim,.stars .flip .rim{transform:scaleX(-1)}
+.flask .value span,.stars .value span{font-weight:680;color:var(--paper)}
+.flask.critical .inner,.stars.critical .inner{stroke:var(--hp);stroke-width:4}
+.flask.critical .hp .value span,.stars.critical .hp .value span{color:var(--hp);font-size:1.42em;font-weight:780}
+.flask .place,.stars .place{display:grid;justify-items:var(--align,start);width:max-content;max-width:390px;gap:.31em}
+.flask .clock .icon,.stars .clock .icon{color:var(--gold)}
+.flask .store{height:9px;padding:1px;border-radius:2px 8px 8px 2px;background:linear-gradient(var(--faint),var(--edge) 60%,var(--faint));
+ box-shadow:0 0 0 1px var(--paper),0 0 0 2px var(--edge)}
+.flask .store b{border-radius:0 7px 7px 0;background:linear-gradient(var(--paper),currentColor 38% 60%,var(--edge))}
+.flask .store:before{content:'';position:absolute;left:-2px;top:-2px;width:3px;height:13px;background:var(--gold);box-shadow:0 0 0 1px var(--edge)}
+.flask .store b:after{content:'';position:absolute;top:1px;left:10%;width:40%;height:1px;background:var(--paper)}
+.flask .aim{bottom:-2px}
+.flask .voice span,.stars .voice span{margin:0 .42em}
+#stage.flask .flight{max-width:17em}
+.flask .flight>div,.stars .flight>div{font-size:1.01em}
+
+.flask .belt,.stars .belt,.flask .potions,.stars .potions,.flask .spells,.stars .spells{display:flex}
+.flask .belt:before,.stars .belt:before,.flask .potions:before,.stars .potions:before,
+.flask .card b,.stars .card b,.flask .mission:before,.stars .mission:before{
+ content:'';position:absolute;left:0;right:0;height:1px;bottom:13px;
+ background:linear-gradient(90deg,transparent,var(--gold) 25%,var(--paper),var(--gold) 75%,transparent);
+ box-shadow:0 1px 2px var(--ui-shade)}
+.flask .ready,.stars .ready,.flask .slot,.stars .slot{position:relative;display:grid;place-items:center}
+.flask .ready,.stars .ready{width:55px;height:80px;padding-bottom:22px}
+.flask .ready img,.stars .ready img{width:58px;height:58px;object-fit:contain;position:absolute;top:0}
+.flask .ready em,.stars .ready em{position:absolute;top:1px;font:italic 660 1.17em/1 var(--ui-display)}
+.flask .ready em+b,.stars .ready em+b{right:auto;top:1.36em;bottom:auto;font-size:1em}
+.flask .ready b,.stars .ready b{position:absolute;right:-2px;bottom:29px}
+.flask .ready kbd,.stars .ready kbd,.flask .slot kbd,.stars .slot kbd{position:absolute;bottom:0}
+.flask .empty:before,.stars .empty:before{content:'';width:9px;height:9px;transform:rotate(45deg);background:var(--ui-shade);
+ box-shadow:inset 0 0 0 1px var(--gold),0 0 0 1px var(--edge)}
+.flask .empty kbd,.stars .empty kbd{color:var(--gold);background:var(--ui-shade)}
+.flask .spells,.stars .spells{padding-bottom:13px}
+.flask .slot,.stars .slot{width:72px;height:72px;background:radial-gradient(closest-side,var(--edge),var(--ui-shade) 78%,transparent)}
+.flask .slot .sig,.stars .slot .sig{width:66%;position:absolute}
+.flask .slot kbd,.stars .slot kbd,.flask .ready kbd,.stars .ready kbd{min-width:max(26px,1.22em);height:max(26px,1.22em);padding:0 .21em}
+.flask .slot kbd,.stars .slot kbd{bottom:min(-13px,-.61em)}
+.flask .slot b,.stars .slot b{position:relative;font-size:max(1em,calc(1.52em / var(--t)));color:var(--gold)}
+.flask .spent .sig,.stars .spent .sig{opacity:.36}
+.flask .cool .sig,.stars .cool .sig{opacity:.18}
+.flask .marked kbd,.stars .marked kbd{background:var(--gold);color:var(--night);text-shadow:none}
+.flask .marked:before,.stars .marked:before{content:'';position:absolute;width:72px;height:72px;border-radius:50%;box-shadow:0 0 0 2px var(--gold),0 0 9px var(--edge)}
+
+.flask .effects,.stars .effects{display:grid;justify-items:var(--align,start);gap:.72em;max-width:420px;width:max-content}
+.flask .effect,.stars .effect{position:relative;color:var(--thirst)}
+.flask .effect.bad,.stars .effect.bad{color:var(--hp)}
+.flask .effect span,.stars .effect span{color:var(--paper);min-width:0}
+.flask .effect time:empty,.stars .effect time:empty{display:none}
+.flask .effect time:after,.stars .effect time:after{
+ content:'';position:absolute;top:108%;left:0;width:100%;height:2px;background:currentColor;
+ transform-origin:var(--from,left);transform:scaleX(var(--left,0));box-shadow:0 0 2px var(--edge)}
+.flask .lesson,.stars .lesson{width:420px;line-height:1.45;text-shadow:var(--shadow),0 1px 4px var(--edge)}
+.flask .mission,.stars .mission{display:grid;gap:.24em;position:relative}
+.flask .mission:before,.stars .mission:before{top:-8px}
+.flask .mission small,.stars .mission small{font-size:1em;color:var(--gold);letter-spacing:.1em;text-transform:uppercase}
+.flask .card,.stars .card{position:relative;padding-bottom:1em}
+.flask .mission:not([hidden])+.card,.stars .mission:not([hidden])+.card{margin-top:1.35em}
+.flask .card i,.stars .card i{float:left;margin-right:.8em;width:48px;display:inline-block;background:radial-gradient(closest-side,var(--ui-shade),transparent)}
+.flask .side-c .card i,.stars .side-c .card i{float:none;margin:0}
+.flask .card .sig,.stars .card .sig{width:48px}
+.flask .card strong,.stars .card strong{display:block}
+.flask .card p,.stars .card p{clear:both;margin:.65em 0 .8em;padding-top:.3em}
+.flask .options,.stars .options{display:grid;width:fit-content;max-width:100%;gap:.56em;text-align:left}
+.flask .side-r .card,.stars .side-r .card{text-align:left;--from:left}
+.flask .side-c .options,.stars .side-c .options{margin:auto}
+.flask .options span,.stars .options span{position:relative;padding-left:2.15em;text-indent:-1.6em;white-space:pre-wrap;word-spacing:.14em}
+.flask .options span:before,.stars .options span:before{content:'';position:absolute;left:0;top:-.1em;width:1.65em;height:1.65em;
+ border-radius:50%;box-shadow:inset 0 0 0 1px var(--gold),0 0 2px var(--edge);background:var(--edge);z-index:-1}
+.flask .options span:first-letter,.stars .options span:first-letter{color:var(--gold);font-weight:720}
+.flask .card b,.stars .card b{bottom:0;height:2px;transform-origin:var(--from,left);animation:flask-time var(--life) linear var(--gone) forwards}
+@keyframes flask-time{to{transform:scaleX(0)}}
+
+.flask .emblem .quill{width:58px;height:83px}
+.flask .place.side-c{max-width:302px}
+.flask .info{row-gap:.25em}
+.flask .gauges{position:absolute;top:0;left:0;width:100%;gap:0}
+.flask .gauge{position:absolute;left:var(--x);top:var(--y);width:56px;height:66px;transform:translate(-50%,-50%)}
+.flask .flip .gauge{left:calc(100% - var(--x))}
+.flask .glass{width:100%;height:100%;transform:rotate(var(--lean))}
+.flask .flip .glass{transform:rotate(calc(-1 * var(--lean)))}
+.flask .liquid{transition:transform 380ms cubic-bezier(.22,.8,.3,1)}
+.flask .surface{transform-origin:30px 0}
+.flask .value{position:absolute;top:0;left:0;width:100%;height:100%;z-index:1;justify-content:center}
+.flask .value span{position:absolute;left:calc(100% + 2px)}
+.flask .flip .value span{left:auto;right:calc(100% + 2px)}
+.flask .value .icon{width:22px;height:22px;color:var(--paper);margin-top:9px}
+.flask .value .icon path:last-child,.stars .value .icon path:last-child{fill:currentColor;fill-rule:evenodd;stroke-width:.6}
+
+.flask .gauge:is(.hunger,.thirst):not(.low) .glass{width:88%;margin:auto}
+.flask .gauge:is(.hunger,.thirst):not(.low) span{opacity:.84}
+.flask .low .bottle{stroke:currentColor;stroke-width:2.8}
+.flask .low .value span{color:var(--hp);font-weight:780}
+.flask.critical .hp .bottle{stroke-width:4}
+.flask.bare .gauges{display:flex;gap:8px;width:max-content;top:auto;bottom:56px}
+.flask.bare .flip .gauges{left:auto;right:0;flex-direction:row-reverse}
+.flask.bare .gauge{position:relative;left:auto;top:auto;transform:none}
+.flask.bare .glass{transform:none}
+.flask.bare .value span{left:50%;right:auto;top:100%;transform:translateX(-50%)}
+.flask:not(.editing) .gauge.gone,.stars:not(.editing) .gauge.gone{display:none}
+.flask .spells{gap:13px;padding-top:18px}
+.flask .slot:nth-child(2),.flask .slot:nth-child(3){top:-18px}
+.flask .belt{gap:3.25px}
+.flask .potions{gap:5px}
+.flask .potions .ready{width:58px;padding-bottom:3px}
+.flask .potions img{width:74px;height:74px;top:1px}
+.flask .potions b{bottom:16px}
+.flask .potions:after{content:'';position:absolute;left:-21px;top:0;width:1px;height:72px;
+ background:linear-gradient(transparent,var(--gold),transparent);transform:rotate(12deg)}
+.flask .potions.side-l:after{left:auto;right:-21px;transform:rotate(-12deg)}
+
+/* The mask stays round as the shade drains towards the key. */
+.flask .well,.stars .well{display:none;position:absolute;width:62px;height:62px;clip-path:circle(50%)}
+.flask .cool .well,.stars .cool .well{display:block}
+.stars .well{width:64px;height:64px}
+.flask .wait,.stars .wait{display:block;height:100%;transform:scaleY(0);transform-origin:bottom;
+ background:linear-gradient(var(--gold),var(--edge) 5%,var(--night));opacity:.68}
+.flask .slot .sig,.stars .slot .sig{transition:opacity .24s ease-out}
+/* Keep the editor's .back positioning out of the spell row. */
+.flask .slot.back,.stars .slot.back{left:auto;bottom:auto;transform:none}
+.flask .slot.cast .sig,.stars .slot.cast .sig{animation:flask-cast .48s ease-out}
+.flask .slot.back:not(.cool) .sig,.stars .slot.back:not(.cool) .sig{animation:flask-open .64s ease-out}
+.flask .slot.back:not(.cool) .arch{animation:flask-arch .66s ease-in-out}
+@keyframes flask-arch{32%{transform:translateY(-2px);opacity:.52}}
+@keyframes flask-cast{20%{transform:scale(1.08)}56%{transform:scale(.93)}}
+@keyframes flask-open{from{transform:scale(.91)}35%{transform:scale(1.07)}}
+
+/* Keep the heartbeat separate from the symbol's short responses. */
+.flask .gauge .icon path,.stars .gauge .icon path{transform-origin:12px 12px}
+.flask .hit .icon path,.stars .hit .icon path{animation:flask-dip .47s ease-out}
+.flask .heal .icon path,.stars .heal .icon path{animation:flask-lift .64s ease-out}
+.flask .broken .icon path,.stars .broken .icon path{animation:flask-break .19s ease-in}
+.flask .warn .bottle{animation:flask-warn .84s ease-out;transform-origin:30px 40px}
+.flask.alarm .inner,.stars.alarm .inner{animation:flask-warn 1.1s ease-out}
+@keyframes flask-warn{22%{opacity:.6;transform:scale(1.018)}}
+@keyframes flask-break{to{transform:translateY(3px) rotate(9deg) scale(.87);opacity:0}}
+@keyframes flask-dip{24%{transform:translateY(2px) scale(.92)}59%{transform:translateY(-.6px)}}
+@keyframes flask-lift{30%{transform:translateY(-2px) scale(1.09)}65%{transform:translateY(.5px)}}
+@media (prefers-reduced-motion:no-preference){
+ .flask .talking:not(.calm *) i,.stars .talking:not(.calm *) i{animation:flask-speak 1.12s ease-in-out infinite}
+ .flask .talking i:nth-of-type(2),.stars .talking i:nth-of-type(2){animation-delay:-.18s}
+ .flask .talking i:nth-of-type(3),.stars .talking i:nth-of-type(3){animation-delay:-.36s}
+}
+@keyframes flask-speak{30%{transform:scaleY(1.14)}68%{transform:scaleY(.87)}}
+
+.flask .used :is(img,em),.stars .used :is(img,em){animation:flask-dip .49s ease-out}
+.flask .gained :is(img,em),.stars .gained :is(img,em){animation:flask-lift .56s ease-out}
+.flask .paid>span .coin-icon,.stars .paid>span .coin-icon{animation:flask-dip .48s ease-out}
+.flask .earned>span .coin-icon,.stars .earned>span .coin-icon{animation:flask-lift .58s ease-out}
+.flask .money>.sickle .icon,.stars .money>.sickle .icon{animation-delay:70ms}
+.flask .money>.knut .icon,.stars .money>.knut .icon{animation-delay:140ms}
+.flask .tuned .icon,.stars .tuned .icon{animation:flask-tune .62s ease-out}
+@keyframes flask-tune{26%{transform:rotate(-7deg) scale(1.12)}58%{transform:rotate(3deg)}}
+.flask .step small,.stars .step small{animation:flask-step .62s ease-out}
+@keyframes flask-step{30%{transform:translateY(-2px);opacity:.74}}
+.flask .more b,.stars .more b{animation:flask-lift .55s ease-out}
+.flask .ending time,.stars .ending time{animation:flask-fade .82s ease-in-out}
+@keyframes flask-fade{36%{opacity:.6}}
+
+/* The floating amount needs its own animationend for removal. */
+.flask:is(.calm *) :not(.money b),.stars:is(.calm *) :not(.money b){animation:none!important}
+.flask:is(.calm *) .card b,.stars:is(.calm *) .card b{transform:scaleX(0)}
+@media (prefers-reduced-motion:reduce){
+ .flask :not(.money b),.stars :not(.money b){animation:none!important}
+ .flask .card b,.stars .card b{transform:scaleX(0)}
+}

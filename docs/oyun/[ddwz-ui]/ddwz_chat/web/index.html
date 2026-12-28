@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head><script src="../../../kopru.js"></script>
+<meta charset="utf-8">
+<title></title>
+<script>
+  const inGame = typeof GetParentResourceName === 'function';
+  const kit = document.createElement('link');
+  kit.rel = 'stylesheet';
+  kit.href = (inGame ? '../../../[ddwz-core]/ddwz_ui/web/' : '../../../[ddwz-core]/ddwz_ui/web/') + 'kit.css';
+  document.head.appendChild(kit);
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<template id="marks">
+    <svg id="ink-announce" class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0Q13.3 10.5 22.9 11.6Q13.1 13 11.8 24Q11 13 1 12Q10.8 10.7 12 0ZM4 4L8.3 7.7L7.6 8.5ZM20 3.5L16.1 8.4L15.5 7.6ZM3 21L7.5 15.7L8.4 16.5ZM20.7 20.2L15.7 16.8L16.5 15.7Z"/></svg>
+    <svg id="ink-me" class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 23Q7 14 18 5Q9 11 5 16C6 9 14 1 22 1Q21 6 19 9L14 11L18 10Q13 17 7 17L3 23Z"/></svg>
+    <svg id="ink-scene" class="mark" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M0 12Q11.6-3 24 12Q12 27 0 12ZM2.3 12Q12 23 21.8 12Q12 1 2.3 12ZM12 7Q12.6 11 16 12Q12.6 13 12 17Q11.4 13 8 12Q11.4 11 12 7Z"/></svg>
+    <svg id="ink-system" class="mark" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 1L21 12L12 23L3 12ZM12 3L5 12L12 21L19 12ZM12 8L15 12L12 16L9 12Z"/></svg>
+    <svg id="ink-near" class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 4Q3 11 7.5 15Q11 13 10 18Q8 21 4.5 19Q-1 13 10.8 4ZM21.8 4Q14 11 18.5 15Q22 13 21 18Q19 21 15.5 19Q10 13 21.8 4Z"/></svg>
+    <svg id="ink-house" class="mark" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M1 5Q9 5 12 1Q16 5 23 5Q22 17 12 23Q2 17 1 5ZM3 6Q4.3 16 12 21Q20 15 21 6Q16 6 12 3Q9 6 3 6ZM12 6L14.5 11L12 18L9.5 11Z"/></svg>
+    <svg id="ink-role" class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 9L12 2L23 9L12 5ZM4 10L20 9L20 11L4 11ZM5 12H7L7.4 18H4.6ZM11 12H13L13.3 18H10.7ZM17 12H19L19.4 18H16.6ZM2 21L4 19H20L22 21Z"/></svg>
+    <svg id="ink-staff" class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 6L8 12L12 3L16 12L23 6L20 17Q12 15 4 17ZM4 20L4 18Q12 16 20 18V20Q12 19 4 20Z"/></svg>
+    <svg id="ink-ooc" class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12Q12 4 23 12Q12 20 1 12ZM3 21L20 2L21 3Z" fill-rule="evenodd"/></svg>
+</template>
+<section id="chat">
+  <form id="view" hidden></form>
+  <div class="reading">
+    <div id="tips" hidden></div>
+    <div class="transcript"><div id="log" role="log"></div></div>
+  </div>
+  <header id="bar">
+    <nav id="tabs" role="tablist"></nav>
+    <button id="gear" type="button" aria-controls="view" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <g class="outline"><path d="M3 7H6M11 7H21M3 17H13M18 17H21"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></g>
+        <path d="M3 7H6M11 7H21M3 17H13M18 17H21"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>
+      </svg>
+    </button>
+  </header>
+
+  <div id="box">
+    <svg class="pen" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M2 30Q7 20 26 5Q11 15 6 21Q9 7 30 1L27 9L20 13L26 11Q21 20 16 21L15 17L14 22L8 24L3 31Z"/>
+      <path d="M1 31Q12 29 28 31Q18 30 1 32Z"/>
+    </svg>
+    <span id="chip"></span>
+    <input id="text" type="text" autocomplete="off" spellcheck="false">
+    <span id="left"></span>
+    <svg class="return" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <g class="outline"><path d="M20 5v8a2 2 0 0 1-2 2H4m5-5-5 5 5 5"/></g>
+      <path d="M20 5v8a2 2 0 0 1-2 2H4m5-5-5 5 5 5"/>
+    </svg>
+  </div>
+
+</section>
+<script src="app.js"></script>
+</body>
+</html>
