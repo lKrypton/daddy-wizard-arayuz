@@ -64,16 +64,13 @@ function torn(amount){
 
 // Leave room for neighbouring parts when the player enlarges them.
 const height=name=>(part[name]?.offsetHeight||0)*scaleOf(name);
-const hintsTop=()=>scaleOf('hints')*490+229*scaleOf('compass')+72>screen.width/2?38+height('compass'):42;
 const flight=x=>[x,0,x?22:24,32-height('place')/map.scale,'l','b'];
 
 const brush={
   map:{place:['l','b',57,55],size:204,pad:[13,271,31,14]},
   places:{
     identity:['l','t',54,28],compass:['c','t',0,23],
-    get hints(){return ['r','t',56,hintsTop()]},
-    get lesson(){return ['r','t',64,Math.max(148,hintsTop()+height('hints')+30)]},
-    potions:['r','b',64,46],
+    lesson:['r','t',64,148],potions:['r','b',64,46],
     belt:['r','b',349,46],spells:['r','b',64,123],effects:['r','b',64,273]
   },
   near:{

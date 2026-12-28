@@ -2,6 +2,8 @@
 
 **➡️ [Siteyi aç](https://lkrypton.github.io/daddy-wizard-arayuz/)**
 
+**🍲 [Yeme içme sayfası](https://lkrypton.github.io/daddy-wizard-arayuz/yemek/)**: bütün yiyecek ve içecekler, nerede bulundukları, kaç lokmada bittikleri ve nasıl yendikleri.
+
 Oyundaki bütün ekranlar tarayıcıda, oyun görüntüsünün üstünde. Fareyle kullanılır; her durum ve animasyon tek düğmeyle oynatılır, yavaşlatılır, tekrarlanır.
 
 - **Arka plan:** gündüz, akşam, gece, kar, sis, parlak gök, karanlık iç mekân

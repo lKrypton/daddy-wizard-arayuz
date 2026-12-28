@@ -131,6 +131,7 @@ const actions={
     const on=get('part_belt')==='off'?'on':'off';
     put({part_belt:on,part_potions:on},'belt');
   },
+  hints(){put({part_hints:get('part_hints')==='off'?'on':'off'},'hints')},
   panel({open}){
     chime(open?'open':'shut');
     if(open)openEditor();else{closeEditor();save()}

@@ -21,12 +21,19 @@ const shared={
     const box=part.identity,own=spotOf('identity')||spec().places.identity;
     return box&&own[1]==='t'?[own[0],'t',own[2],own[3]+box.offsetHeight*scaleOf('identity')+8]:['r','t',62,128];
   },
-  logo:['c','b',0,24]
+  logo:['c','b',0,24],
+  // In the middle of the right edge, or lower when the lesson card needs the room.
+  get hints(){
+    const card=part.lesson,[side,row,,y]=spotOf('lesson')||homeOf('lesson');
+    const taken=side==='r'&&row==='t'&&!card.classList.contains('blank')?get('edge')+y+card.offsetHeight*scaleOf('lesson')+16:0;
+    return ['r','m',homeOf('lesson')[2],Math.max(0,taken+part.hints.offsetHeight*scaleOf('hints')/2-screen.height/2)];
+  }
 };
 export const homeOf=name=>name==='vitals'?spec().map.place:spec().places[name]||shared[name];
 const dusk=()=>get('tone')==='night'||get('tone')==='auto'&&document.body.dataset.night==='true'?.88:1; // Eyes rest at night.
 const clamp=(n,low,high)=>Math.max(low,Math.min(n,Math.max(low,high)));
 export const scaleOf=name=>get('scale')*get('size_'+name)/10000;
+const smallest={hints:13.2}; // The lowest letters of a part, on a 1080 line screen. They never fall below 11 pixels.
 export const limit=()=>({left:screen.margin,right:screen.width-screen.margin,top:0,bottom:screen.height});
 
 export function fit(){
@@ -99,7 +106,7 @@ export function place(){
   for(const name of names){
     const box=part[name],size=scaleOf(name);
     box.style.setProperty('--alpha',get('alpha')*get('alpha_'+name)/10000*dusk());
-    box.style.setProperty('--t',Math.max(get('text')/100,11/(16.5*screen.unit*size)).toFixed(3));
+    box.style.setProperty('--t',Math.max(get('text')/100,11/((smallest[name]||16.5)*screen.unit*size)).toFixed(3));
     if(name==='vitals')continue;
     const own=spotOf(name);
     if(!own&&spec().near[name]){follow(name,size);continue}

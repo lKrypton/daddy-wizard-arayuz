@@ -10,10 +10,10 @@
 .dial .jewel{width:62px;height:75px}
 .dial .name{font-size:1.82em}
 .dial .role{font-weight:520}
-.dial .role,.dial .facts,.dial .info,.dial .flight>div,.dial .voice span,.dial .hints>span{font-size:1.01em}
+.dial .role,.dial .facts,.dial .info,.dial .flight>div,.dial .voice span{font-size:1.01em}
 .dial .facts,.dial .money,.dial .info,.dial .flight{gap:11.5px;flex-wrap:wrap}
-.dial .side-r .facts,.dial .side-r .money,.dial .side-r .info,.dial .effects.side-r,.dial .hints.side-r{justify-content:flex-end}
-.dial .side-c .facts,.dial .side-c .money,.dial .side-c .info,.dial .effects.side-c,.dial .hints.side-c{justify-content:center}
+.dial .side-r .facts,.dial .side-r .money,.dial .side-r .info,.dial .effects.side-r{justify-content:flex-end}
+.dial .side-c .facts,.dial .side-c .money,.dial .side-c .info,.dial .effects.side-c{justify-content:center}
 .dial .money>span,.dial .info>span,.dial .flight>div,.dial .value{gap:5px;white-space:nowrap}
 .dial .money:empty,.dial .effect time:empty{display:none}
 .dial .money .icon{width:1.12em;height:1.12em}
@@ -37,11 +37,7 @@
 .dial .bearing em.minor{font:550 1em/1.6 var(--ui-font)}
 .dial .needle{position:absolute;top:calc(13px + 1.55em);left:50%;transform:translate(-50%,-50%)}
 .dial .compass>b{position:absolute;left:50%;top:calc(27px + 1.5em);transform:translateX(-50%);font-size:1.04em}
-.dial .hints{gap:12px 21px;font-weight:500;flex-wrap:wrap;max-width:max(515px,29em)}
-.dial .hints>span{gap:7px}
-.dial .hints kbd{min-width:1.78em;height:1.78em;padding:0 4px}
-.dial .hints>span:first-child kbd{min-width:2.02em;height:2.02em}
-.dial .hints kbd,.dial .ready kbd{background:var(--edge);box-shadow:inset 0 0 0 1px var(--faint),0 0 0 1px var(--edge),inset 0 0 2px 1px var(--edge)}
+.dial .ready kbd{background:var(--edge);box-shadow:inset 0 0 0 1px var(--faint),0 0 0 1px var(--edge),inset 0 0 2px 1px var(--edge)}
 
 .dial .place{width:max-content;max-width:300px;gap:6px}
 .dial .location{font-size:2em}

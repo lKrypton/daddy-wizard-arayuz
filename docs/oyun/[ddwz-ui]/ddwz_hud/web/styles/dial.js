@@ -101,7 +101,7 @@ function wheel(track,key,cls,width){
 }
 // Leave room for neighbouring parts when the player enlarges them.
 const height=name=>(part[name]?.offsetHeight||0)*scaleOf(name);
-const hintsTop=()=>Math.max(164,62+height('identity')+purseRoom());
+const lessonTop=()=>Math.max(193,91+height('identity')+purseRoom());
 // Move a large label above the empty dial so its voice mark has room.
 const compact=()=>height('place')>106*map.scale||Math.max(scaleOf('place')*get('text')/100,2/(3*screen.unit))>1.2*map.scale;
 function location(top){
@@ -114,8 +114,7 @@ const dial={
   map:{place:['l','b',96,88],size:212,pad:[48,80,67,80]},
   places:{
     identity:['r','t',62,40],compass:['c','t',0,23],
-    get hints(){return ['r','t',65,hintsTop()]},
-    get lesson(){return ['r','t',64,hintsTop()+29+height('hints')]},
+    get lesson(){return ['r','t',64,lessonTop()]},
     potions:['r','b',64,46],
     belt:['r','b',356,46],spells:['r','b',87,166],effects:['r','b',64,272]
   },

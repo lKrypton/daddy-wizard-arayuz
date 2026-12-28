@@ -3,11 +3,11 @@
 "parts":["vitals", "identity", "compass", "place", "voice", "spells", "belt", "potions", "hints", "effects", "flight", "lesson", "purse", "logo"],
 "presets":{
   "full":{},
-  "calm":{"part_hints":"auto","gauge_armour":"low","gauge_hunger":"low","gauge_thirst":"low","degrees":false,"part_voice":"auto"},
-  "roam":{"part_identity":"auto","part_place":"auto","part_voice":"auto","part_spells":"auto","part_belt":"auto","part_potions":"auto","part_hints":"auto","gauge_hp":"auto","gauge_armour":"auto","gauge_mana":"auto","gauge_hunger":"low","gauge_thirst":"low","map":"vehicle"},
-  "bare":{"part_identity":"off","part_compass":"off","part_hints":"off","part_place":"auto","part_voice":"auto","part_belt":"auto","part_potions":"auto","gauge_armour":"low","gauge_hunger":"low","gauge_thirst":"low","map":"vehicle"},
+  "calm":{"gauge_armour":"low","gauge_hunger":"low","gauge_thirst":"low","degrees":false,"part_voice":"auto"},
+  "roam":{"part_identity":"auto","part_place":"auto","part_voice":"auto","part_spells":"auto","part_belt":"auto","part_potions":"auto","gauge_hp":"auto","gauge_armour":"auto","gauge_mana":"auto","gauge_hunger":"low","gauge_thirst":"low","map":"vehicle"},
+  "bare":{"part_identity":"off","part_compass":"off","part_place":"auto","part_voice":"auto","part_belt":"auto","part_potions":"auto","gauge_armour":"low","gauge_hunger":"low","gauge_thirst":"low","map":"vehicle"},
   "mirror":{"flip":["vitals","spells","belt","potions","effects"]},
-  "stream":{"part_identity":"off","part_place":"off","part_hints":"off","money":false}
+  "stream":{"part_identity":"off","part_place":"off","money":false}
 },
 "fields":[
   {"key":"style","group":"style","base":"dial","in":["dial","brush","flask","stars"]},
@@ -45,7 +45,7 @@
   {"key":"part_spells","group":"parts","base":"on","in":["on","auto","off"]},
   {"key":"part_belt","group":"parts","base":"on","in":["on","auto","off"]},
   {"key":"part_potions","group":"parts","base":"on","in":["on","auto","off"]},
-  {"key":"part_hints","group":"parts","base":"on","in":["on","auto","off"]},
+  {"key":"part_hints","group":"parts","base":"off","in":["on","auto","off"]},
   {"key":"part_effects","group":"parts","base":"on","in":["on","off"]},
   {"key":"part_flight","group":"parts","base":"on","in":["on","off"]},
   {"key":"part_lesson","group":"parts","base":"on","in":["on","off"]},

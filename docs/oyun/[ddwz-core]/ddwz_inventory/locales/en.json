@@ -195,6 +195,7 @@
     "hours": "%d h",
     "minutes": "%d min",
     "metres": "%s m",
+    "fact_left": "%s of %s bites left",
     "fact_quality": "Quality",
     "fact_fresh": "Fresh for",
     "fact_condition": "Condition",

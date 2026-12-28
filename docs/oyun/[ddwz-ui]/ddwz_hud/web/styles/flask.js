@@ -138,9 +138,9 @@ function arrange(vitals){
 // Allow for the minimum readable size when the player shrinks individual parts.
 export const textScale=name=>Math.max(get('text')*scaleOf(name)/100,11/(16.5*screen.unit));
 const identityHeight=()=>Math.max(83*textScale('identity'),(part.identity?.offsetHeight||0)*scaleOf('identity'));
-export function compassPlace(split){
+export function compassPlace(){
   const half=screen.width/2-screen.margin-get('edge')-56;
-  const needed=Math.max((part.identity?.offsetWidth||0)*scaleOf('identity'),split?478*textScale('hints'):0);
+  const needed=(part.identity?.offsetWidth||0)*scaleOf('identity');
   const tight=needed+250*scaleOf('compass')+16>half;
   return ['c','t',0,tight?48+identityHeight():18];
 }
@@ -148,13 +148,10 @@ export function compassPlace(split){
 export default {
   map:{place:['l','b',60,60],size:220,pad:[44,145,55,20]},
   places:{
-    identity:['r','t',56,32],get compass(){return compassPlace(false)},
-    get hints(){
-      const top=this.compass[3];
-      return ['r','t',56,top===18?50+identityHeight()+purseRoom():top+48*scaleOf('compass')+38*textScale('compass')];
-    },
+    identity:['r','t',56,32],get compass(){return compassPlace()},
     get lesson(){
-      const top=this.hints[3]+66*textScale('hints');
+      const above=this.compass[3];
+      const top=29+(above===18?50+identityHeight()+purseRoom():above+48*scaleOf('compass')+38*textScale('compass'));
       const bottom=top+(part.lesson?.offsetHeight||0)*scaleOf('lesson');
       const crowded=radar.flip&&bottom>radar.y-60*radar.scale-(part.place?.offsetHeight||0)*scaleOf('place');
       return [crowded?'l':'r','t',56,top];

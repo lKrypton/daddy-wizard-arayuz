@@ -32,6 +32,13 @@ function cleanRide(raw){
   const set=cleanSet(plain(raw).set);
   return {set:Object.fromEntries(Object.entries(set).filter(([key])=>twofold(key))),at:cleanAt(plain(raw).at)};
 }
+// What an older record says about a part that has changed since is dropped once.
+const edition=2;
+function renew(from){
+  const drop=(key,name)=>{for(const {set,at} of [state,state.ride]){delete set[key];for(const spots of Object.values(at))delete spots[name]}};
+  if(from<1)drop('size_vitals'); // Picked on a slider that showed nothing.
+  if(from<2)drop('part_hints','hints'); // The key hints became a column and start hidden.
+}
 // A record of another version is not guessed at, the server's view counts instead.
 export function load(message){
   const own=plain(message.own),good=own.v===options.version;
@@ -42,8 +49,7 @@ export function load(message){
   state.ride=good?cleanRide(own.ride):{set:{},at:{}};
   state.set=good?cleanSet(own.set):{};
   state.at=good?cleanAt(own.at):{};
-  // An older record holds a map size picked on a slider that showed nothing, so it is not kept.
-  if(!own.sized)delete state.set.size_vitals,delete state.ride.set.size_vitals;
+  renew(own.edition??(own.sized?1:0));
   state.locked=new Set(Array.isArray(message.locked)?message.locked:[]);
   state.allow=plain(message.allow);state.styles=plain(message.styles);
   state.saved=(Array.isArray(message.saved)?message.saved:[]).filter(s=>typeof s?.name==='string'&&decode(s.code)).slice(0,6);
@@ -154,4 +160,4 @@ export function apply(layout,tag){
   const theirs=Object.entries(layout.set).filter(([key,value])=>value!==state.base[key]);
   replace({set:Object.fromEntries([...theirs,...own]),at:layout.at,ride:layout.ride},tag);
 }
-export const record=()=>({v:options.version,sized:true,set:state.set,at:state.at,ride:state.ride});
+export const record=()=>({v:options.version,edition,set:state.set,at:state.at,ride:state.ride});

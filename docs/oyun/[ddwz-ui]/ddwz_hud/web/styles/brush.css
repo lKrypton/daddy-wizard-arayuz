@@ -10,10 +10,10 @@
 .brush .jewel{width:48px;height:70px}
 .brush .name{font-size:1.82em}
 .brush .role{font-weight:520}
-.brush .role,.brush .facts,.brush .info,.brush .flight>div,.brush .voice span,.brush .hints>span{font-size:1.01em}
+.brush .role,.brush .facts,.brush .info,.brush .flight>div,.brush .voice span{font-size:1.01em}
 .brush .facts,.brush .money,.brush .info,.brush .flight{gap:11.5px;flex-wrap:wrap}
-.brush .side-r .facts,.brush .side-r .money,.brush .side-r .info,.brush .effects.side-r,.brush .hints.side-r{justify-content:flex-end}
-.brush .side-c .facts,.brush .side-c .money,.brush .side-c .info,.brush .effects.side-c,.brush .hints.side-c{justify-content:center}
+.brush .side-r .facts,.brush .side-r .money,.brush .side-r .info,.brush .effects.side-r{justify-content:flex-end}
+.brush .side-c .facts,.brush .side-c .money,.brush .side-c .info,.brush .effects.side-c{justify-content:center}
 .brush .money>span,.brush .info>span,.brush .flight>div,.brush .value{gap:5px;white-space:nowrap}
 .brush .money:empty,.brush .effect time:empty{display:none}
 .brush .money .icon{width:1.12em;height:1.12em}
@@ -35,11 +35,7 @@
 .brush .bearing em.minor{font:550 1em/1.6 var(--ui-font)}
 .brush .needle{position:absolute;top:calc(13px + 1.55em);left:50%;transform:translate(-50%,-50%)}
 .brush .compass>b{position:absolute;left:50%;top:calc(27px + 1.5em);transform:translateX(-50%);font-size:1.04em}
-.brush .hints{gap:12px 21px;font-weight:500;flex-wrap:wrap;max-width:max(515px,29em)}
-.brush .hints>span{gap:7px}
-.brush .hints kbd{min-width:1.78em;height:1.78em;padding:0 4px}
-.brush .hints>span:first-child kbd{min-width:2.02em;height:2.02em}
-.brush .hints kbd,.brush .ready kbd{background:var(--edge);box-shadow:inset 0 0 0 1px var(--faint),0 0 0 1px var(--edge),inset 0 0 2px 1px var(--edge)}
+.brush .ready kbd{background:var(--edge);box-shadow:inset 0 0 0 1px var(--faint),0 0 0 1px var(--edge),inset 0 0 2px 1px var(--edge)}
 
 .brush .place{width:max-content;max-width:420px;gap:6px}
 .brush .location{font-size:2.1em}

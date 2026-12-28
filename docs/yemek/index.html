@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yeme içme · Daddy Wizard</title>
+<meta name="description" content="Oyundaki bütün yiyecek ve içecekler: nerede bulunur, kaç lokmada biter, nasıl yenir.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="icon" href="../simge.svg" type="image/svg+xml">
+<link rel="preload" href="../yazi/Archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../stil.css">
+<link rel="stylesheet" href="yemek.css">
+<script src="veri.js" defer></script>
+<script src="yemek.js" defer></script>
+</head>
+<body>
+<nav id="sol" aria-label="Bölümler">
+  <a class="ad" href="../">Daddy Wizard</a>
+  <div id="liste">
+    <a href="#yiyecekler">Yiyecek ve içecekler</a>
+    <a href="#nasil">Nasıl yenir</a>
+    <a href="#bilgi">Kurallar</a>
+    <a href="#seker">Fasulye ve kartlar</a>
+    <a href="#durum">Neler bitti</a>
+  </div>
+  <a class="sayfa" href="../">Bütün ekranlar</a>
+  <div class="kardes"><a href="https://lkrypton.github.io/daddy-wizard-harita/">Harita sitesi</a><a href="https://lkrypton.github.io/daddy-wizard-altyapi/">Altyapı sitesi</a><span id="tarih"></span></div>
+</nav>
+<main id="akis" tabindex="-1">
+  <section id="yiyecekler">
+    <h1>Yeme içme</h1>
+    <p class="giris" id="giris"></p>
+    <div id="suzgec">
+      <input id="ara" type="search" placeholder="Ad ara" aria-label="Ad ara">
+      <div class="secim" id="tur" role="group" aria-label="Tür"></div>
+      <div class="secim" id="yer" role="group" aria-label="Yer"></div>
+      <div class="secim" id="lokma" role="group" aria-label="Lokma sayısı"></div>
+    </div>
+    <p id="sayi" aria-live="polite"></p>
+    <div id="kartlar"></div>
+  </section>
+  <section id="nasil"><h2>Nasıl yenir</h2><ol id="adimlar"></ol><table id="tuslar"></table></section>
+  <section id="bilgi"><h2>Kurallar</h2><dl id="kurallar"></dl><h3>Etkiler</h3><dl id="etkiler"></dl><h3>Paket servis</h3><div id="tasima"></div></section>
+  <section id="seker"><h2>Fasulye ve kartlar</h2><h3>Her lezzetten fasulyenin tatları</h3><p class="not">Her fasulyede bunlardan biri çıkar. Sayı, çıkma olasılığıdır.</p><div id="tatlar"></div><h3>Koleksiyon kartları</h3><p class="not" id="kartnot"></p><div id="setler"></div></section>
+  <section id="durum"><h2>Neler bitti, neler bekliyor</h2><ul id="isler"></ul></section>
+</main>
+<aside id="sag" aria-label="Seçilen yiyecek">
+  <button type="button" id="kapat">Kapat</button>
+  <div id="deneme">
+    <div id="tepsi"><img id="simdi" alt=""><img id="onceki" alt="" aria-hidden="true"><span id="nefes"></span><p id="soz" aria-live="polite"></p></div>
+    <div id="sayac"><span id="pullar"></span><b id="kalan"></b></div>
+    <div class="sira"><button type="button" id="ye"></button><button type="button" id="koy"></button></div>
+    <div class="alt"><button type="button" id="bastan">Baştan</button><button type="button" id="sesli" aria-pressed="true">Ses</button></div>
+    <div id="cubuklar"></div>
+  </div>
+  <div id="ayrinti"></div>
+  <section id="notlar">
+    <label for="not">Not <span id="neresi"></span></label>
+    <textarea id="not" rows="2" placeholder="Neyi değiştirelim?"></textarea>
+    <div class="sira"><button type="button" id="ekle">Notu ekle</button><button type="button" id="kopyala" disabled>Notları kopyala</button></div>
+    <ol id="defter"></ol>
+  </section>
+</aside>
+</body>
+</html>

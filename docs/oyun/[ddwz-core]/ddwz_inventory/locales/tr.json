@@ -195,6 +195,7 @@
     "hours": "%d sa",
     "minutes": "%d dk",
     "metres": "%s m",
+    "fact_left": "Kalan %s/%s lokma",
     "fact_quality": "Kalite",
     "fact_fresh": "Tazelik",
     "fact_condition": "Durum",

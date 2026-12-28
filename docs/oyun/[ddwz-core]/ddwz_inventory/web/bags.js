@@ -5,15 +5,17 @@ let truth = [], bags = [], queue = [], held = []
 let limits = {} // Items this student cannot use: name to the conditions that are missing.
 
 const info = one => setup.items[one.name] || { label: one.name, group: 'other', weight: 0 }
-const mass = (one, count = one.count) => info(one).weight * count + (one.contents || 0)
+// An opened meal weighs what is left of it.
+const unit = one => one.left < one.whole ? Math.ceil(info(one).weight * one.left / one.whole) : info(one).weight
+const mass = (one, count = one.count) => unit(one) * count + (one.contents || 0)
 const item = (side, slot) => bags[side] && bags[side].items[slot]
 const list = side => Object.values(bags[side].items)
 const ground = () => ({ id: '', title: '', slots: setup.floor.slots, weight: 0, maxWeight: setup.floor.weight, items: {}, ground: true })
 const read = bag => ({ ...bag, items: Object.fromEntries(bag.rows.map(row => [row.slot, row])) })
 
-const traits = ['name', 'quality', 'durability', 'serial', 'contents', 'container', 'sign', 'bound']
+const traits = ['name', 'quality', 'durability', 'serial', 'contents', 'container', 'sign', 'bound', 'left']
 const same = (a, b) => Boolean(a && b) && traits.every(key => a[key] === b[key])
-const stacks = (a, b) => same(a, b) && !info(a).single
+const stacks = (a, b) => same(a, b) && !info(a).single && !a.left // Every opened meal lies alone.
 const kindOf = (bag, slot) => bag === bags[0] ? setup.fitted[slot] : undefined
 
 // The same rules as the server, in the same order. Only used to draw early.

@@ -111,10 +111,10 @@ function beside(x){
 export default {
   map:{place:['l','b',60,54],size:210,pad:[12,346,12,28]},
   places:{
-    identity:['l','t',52,26],get compass(){return compassPlace(true)},hints:['r','t',56,40],
+    identity:['l','t',52,26],get compass(){return compassPlace()},
     get lesson(){
       const top=this.compass[3];
-      return ['r','t',56,top===18?40+94*textScale('hints'):top+40*scaleOf('compass')+48*textScale('compass')];
+      return ['r','t',56,top===18?134:top+40*scaleOf('compass')+48*textScale('compass')];
     },
     potions:['r','b',52,42],
     get belt(){return ['r','b',52+79*scaleOf('potions'),40]},

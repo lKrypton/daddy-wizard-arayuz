@@ -66,6 +66,11 @@ kbd{display:inline-flex;align-items:center;justify-content:center;font:610 1em/1
 .thirst,.good .icon{color:var(--thirst)}
 .name,.location,.lesson strong{font:italic 650 1.88em/1.06 var(--ui-display)}
 .money,.money>span,.facts,.info,.info>span,.flight,.flight>div,.voice,.hints,.hints>span,.effect,.value,.identity{display:flex;align-items:center}
+/* Key hints: a quiet column, the keys stand in line at the edge of the screen. */
+.part.hints{flex-direction:column;align-items:flex-end;gap:.5em;font-size:calc(15px*var(--t,1));font-weight:500}
+.hints>span{flex-direction:row-reverse;gap:.6em}
+.part.hints kbd{min-width:2.1em;height:2.1em;padding:0 .45em;border-radius:1.05em;font-size:.88em}
+.hints.side-l{align-items:flex-start}.hints.side-l>span{flex-direction:row}
 
 /* The journey wraps between facts, keeping each number with its thread. */
 #stage .flight{max-width:22em;gap:.38em 1em;--ink:var(--gold)}

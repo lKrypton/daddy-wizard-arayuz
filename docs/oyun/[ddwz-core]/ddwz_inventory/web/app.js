@@ -107,11 +107,11 @@ function grid(side) {
   return `<div class="pockets" data-key="pockets">${slots.map(slot => {
     const one = item(side, slot), active = one && selected.side === side && selected.slot === slot
     const fit = !side && setup.fitted[slot]
-    const title = one ? `${info(one).label} × ${fmt(one.count)}` : fit ? t('slot_' + fit) : t('empty')
+    const title = one ? `${info(one).label} ${one.left ? `${one.left}/${one.whole}` : `× ${fmt(one.count)}`}` : fit ? t('slot_' + fit) : t('empty')
     const moving = drag && drag.ghost && drag.side === side && drag.slot === slot
     return `<button data-key="${side}:${slot}" data-slot="${slot}" class="pocket${active ? ' active' : ''}${one ? '' : ' vacant'}${moving ? ' moving' : ''}${one && shut(one) ? ' shut' : ''}"${one ? ` data-rarity="${info(one).rarity}"` : ''} aria-label="${esc(title)}">
       ${active ? arc() : ''}${one ? image(one) : ''}${corner(side, slot, one)}
-      ${one && one.count > 1 ? `<b>${fmt(one.count)}</b>` : ''}${one ? wear(one) : ''}
+      ${one && one.left ? `<b>${one.left}/${one.whole}</b>` : one && one.count > 1 ? `<b>${fmt(one.count)}</b>` : ''}${one ? wear(one) : ''}
     </button>`
   }).join('')}</div>`
 }
@@ -133,6 +133,7 @@ function demands(one) {
 function facts(one) {
   const lines = []
   if (one.wood) lines.push(t('wood_' + one.wood), t('core_' + one.core), t('centimetres', one.length))
+  if (one.left) lines.push(t('fact_left', one.left, one.whole))
   if (one.quality !== undefined) lines.push(`${t('fact_quality')} ${percent(one.quality)}`)
   if (one.durability > 100) {
     const hours = Math.max(0, one.durability - Date.now() / 1000) / 3600
@@ -212,7 +213,7 @@ function detail() {
     <h2>${t('nothing')}</h2><p>${query ? '' : t('nothing_hint')}</p></article>`
   const def = info(one)
   const kind = selected.side ? t(drops() ? 'floor' : 'storage') : t('group_' + def.group)
-  return card(one, `${rare(one) ? rare(one) + ' &nbsp; · &nbsp; ' : ''}${kind} &nbsp; · &nbsp; ${kilos(def.weight)}`, [def.description, facts(one)].filter(Boolean).join(' '), actions(one))
+  return card(one, `${rare(one) ? rare(one) + ' &nbsp; · &nbsp; ' : ''}${kind} &nbsp; · &nbsp; ${kilos(unit(one))}`, [def.description, facts(one)].filter(Boolean).join(' '), actions(one))
 }
 
 function prepared() {
