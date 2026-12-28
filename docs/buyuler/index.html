@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Büyüler · Daddy Wizard</title>
+<meta name="description" content="Oyundaki bütün büyüler: nasıl atılır, kim kullanabilir, ne yapar, nasıl görünür. Her büyüye not yazılır.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="icon" href="../simge.svg" type="image/svg+xml">
+<link rel="preload" href="../yazi/Archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../stil.css">
+<link rel="stylesheet" href="buyuler.css">
+<script src="../oyun/[ddwz-core]/ddwz_ui/web/pen.js" defer></script>
+<script src="veri.js" defer></script>
+<script src="buyuler.js" defer></script>
+</head>
+<body>
+<nav id="sol" aria-label="Bölümler">
+  <a class="ad" href="../">Daddy Wizard</a>
+  <div id="liste">
+    <a href="#buyuler">Büyü listesi</a>
+    <a href="#notlarim">Notlarım <sup class="kac"></sup></a>
+    <a href="#yeni">Yeni büyü öner</a>
+    <a href="#nasil">Nasıl kullanılır</a>
+    <a href="#eksik">Tanımlı olmayanlar</a>
+  </div>
+  <a class="sayfa" href="../">Bütün ekranlar</a>
+  <a class="sayfa yan" href="../yemek/">Yeme içme</a>
+  <div class="kardes"><a href="https://lkrypton.github.io/daddy-wizard-harita/">Harita sitesi</a><a href="https://lkrypton.github.io/daddy-wizard-altyapi/">Altyapı sitesi</a><span id="tarih"></span></div>
+</nav>
+<main id="akis" tabindex="-1">
+  <section id="buyuler">
+    <h1>Büyüler</h1>
+    <p class="giris">Bir büyüye tıkla, bütün bilgisini gör ve altına notunu yaz. Notların yalnız bu tarayıcıda durur; bitince <b>Notlarımı dışa aktar</b> düğmesine bas, çıkan dosyayı bize gönder.</p>
+    <dl id="ozet"></dl>
+    <div id="aileler" role="group" aria-label="Aile"></div>
+    <div id="suzgec">
+      <input id="ara" type="search" placeholder="Ad, numara ya da açıklama ara" aria-label="Büyü ara">
+      <select id="tur" aria-label="Tür"></select>
+      <select id="kim" aria-label="Kim kullanabilir"></select>
+      <select id="hasar" aria-label="Hasar"></select>
+      <select id="yer" aria-label="Nerede çalışır"></select>
+      <select id="durum" aria-label="Durum"></select>
+      <select id="notu" aria-label="Not"></select>
+      <button type="button" id="temizle" hidden>Seçimleri temizle</button>
+    </div>
+    <div id="cubuk"><p id="sayi" aria-live="polite"></p>
+      <div class="secim" id="gorunum" role="group" aria-label="Görünüm"><button type="button" data-g="kart">Kart</button><button type="button" data-g="tablo">Tablo</button></div>
+      <button type="button" id="csv">Listeyi indir (CSV)</button></div>
+    <div id="kartlar"></div>
+    <div id="tablo" hidden tabindex="0" aria-label="Büyü tablosu"></div>
+  </section>
+  <section id="notlarim"><h2>Notlarım</h2>
+    <div class="aktar"><label>Adın <input id="yazan" type="text" maxlength="60" autocomplete="off" placeholder="İstersen yaz"></label>
+      <button type="button" id="aktar" class="ana" disabled>Notlarımı dışa aktar</button><button type="button" id="json" disabled>Yedek indir (.json)</button><button type="button" id="yukle">Dosyadan geri yükle</button><input id="dosya" type="file" accept=".json,.txt" hidden></div>
+    <p class="not" id="bilgi" role="status">Dışa aktar düğmesi bütün notları kopyalar ve .txt dosyası olarak indirir. İkisinden birini göndermen yeter.</p>
+    <div id="kayitlar"></div>
+  </section>
+  <section id="yeni"><h2>Yeni büyü öner</h2><form id="oneri"></form></section>
+  <section id="nasil"><h2>Nasıl kullanılır</h2><table id="tuslar"></table><dl id="kurallar"></dl></section>
+  <section id="eksik"><h2>Tanımlı olmayanlar</h2><p class="not">Oyunda henüz kurala bağlanmamış bilgiler ve kaç büyüde boş oldukları. Boş yeri doldurmak istersen büyünün notuna yaz.</p><table id="eksikler"></table></section>
+</main>
+<aside id="sag" aria-label="Seçilen büyü">
+  <div id="gez"><button type="button" id="once" aria-label="Önceki büyü">Önceki</button><button type="button" id="sonra" aria-label="Sonraki büyü">Sonraki</button><button type="button" id="yaz" class="ana">Not yaz</button><button type="button" id="kapat">Kapat</button></div>
+  <div id="ayrinti"></div>
+</aside>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 **➡️ [Siteyi aç](https://lkrypton.github.io/daddy-wizard-arayuz/)**
 
+**🪄 [Büyüler sayfası](https://lkrypton.github.io/daddy-wizard-arayuz/buyuler/)**: bütün büyüler, nasıl atıldıkları, kimin kullanabildiği, etkileri ve görünüşleri. Her büyüye not yazılır; notlar tarayıcıda kalır, tek düğmeyle dışa aktarılır.
+
 **🍲 [Yeme içme sayfası](https://lkrypton.github.io/daddy-wizard-arayuz/yemek/)**: bütün yiyecek ve içecekler, nerede bulundukları, kaç lokmada bittikleri ve nasıl yendikleri.
 
 Oyundaki bütün ekranlar tarayıcıda, oyun görüntüsünün üstünde. Fareyle kullanılır; her durum ve animasyon tek düğmeyle oynatılır, yavaşlatılır, tekrarlanır.

@@ -726,5 +726,7 @@
   "spell.226.name": "Cracked Cog",
   "spell.226.description": "Hurl a prepared stone at the machine’s weakest cog.",
   "spell.226.chapter": "Course",
-  "spell.226.hint": "Choose a cog before the wheel stops."
+  "spell.226.hint": "Choose a cog before the wheel stops.",
+  "spell.1000.name": "Plain Cast",
+  "spell.1000.description": "A short cast that costs no mana."
 }

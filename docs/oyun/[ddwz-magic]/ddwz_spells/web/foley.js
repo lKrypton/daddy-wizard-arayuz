@@ -27,8 +27,22 @@
         breakGuard: [.041,.63,1.84, .65]
     };
     // Seconds, nominal RMS, sample peak.
-    const gestures={cast:[.236,.025,.096],flight:[.291,.018,.074],
-        impact:[.319,.032,.108],fade:[.347,.012,.058]};
+    const gestures={cast:[.460,.075,.34],flight:[.420,.048,.22],
+        impact:[.900,.105,.62],fade:[.520,.022,.11]};
+    // The pitched body of a family: partials in hertz, slide over the sound, wobble in hertz,
+    // share of the tone, weight of the low push, length of the noise tail (smaller is longer).
+    const bodies={
+        flare: [[196,247,392],.62, 7,.34,1.25, 5], fire:  [[98,147,220],.70,11,.22,1.35, 4],
+        lance: [[1480,2217,3322],.92,0,.55,.70, 9], ice:  [[1175,1760,2637,3951],1.02,5,.62,.45, 8],
+        bolt:  [[110,164,331],.55,48,.50,1.60, 6], spark: [[1318,1976,2960],1.30,17,.46,.40, 9],
+        beam:  [[440,660,880],1.24,6,.60,.55, 7], burst:  [[82,123,174],.50,0,.30,1.80, 3.6],
+        ward:  [[220,330,440],1.06,4,.75,.55,10], seal:   [[523,784,1046],.98,3,.72,.40,10],
+        heal:  [[523,659,784,1046],1.12,5,.80,.10,12], light:[[784,1175,1568],1.10,4,.74,.10,12],
+        wind:  [[294,370],1.45,3,.16,.35, 3], vortex:[[65,98,131],.58,6,.55,1.20, 3.4],
+        briar: [[146,185,220],.80,13,.26,.95, 6], leaf:  [[392,494],1.18,9,.20,.30, 5],
+        water: [[262,349,523],1.70,14,.42,.60, 4], mist: [[196,294],.92,2,.22,.10, 3],
+        scan:  [[880,1320],1.50,0,.80,.15,12], shadow:[[87,104,155],.52,5,.62,1.10, 4]
+    };
     const buffers=new Map(), voices=new Set();
     let context, waking;
 
@@ -65,6 +79,9 @@
         const [duration,rms,limit]=gestures[phase];
         const [air,tone,grit,grains,ring]=materials[kind];
         const impact=phase==='impact', miss=verdict==='miss';
+        const [partials,slide,wobble,share,push2,tail]=texture?[[1],1,0,0,0,30]:bodies[kind];
+        const turns=partials.map(()=>0), turn=Math.PI*2/RATE;
+        let buzz=1, lowTurn=0;
         const [lag,strength,ratio,rough]=collisions[verdict] || [0,0,1,0];
         const body=glass ? 1160+tone*.32 : paper ? 540 : tone*ratio;
         const decay=glass ? .047 : paper ? .005 : ring;
@@ -105,7 +122,20 @@
             // Two scattered early room reflections. Decay is baked in rather
             // than keeping a live delay network for every nearby caster.
             const room=(i>211 ? data[i-211]*.16 : 0)+(i>647 ? data[i-647]*.13 : 0);
-            const sample=airWash+flecks+shell*(glass ? 1.45 : paper ? .19 : .91)+weight+room;
+            // The tone rises with the gathering light, rings at the hit and thins out behind it.
+            const glide=1+(slide-1)*x;
+            let note=0;
+            for(let j=0;j<partials.length;j++){
+                turns[j]+=turn*partials[j]*glide*(cast ? .72+.28*x : 1);
+                note+=Math.sin(turns[j])/(1+j*.55)*(impact ? Math.exp(-t*(2.6+j*1.7)) : 1);
+            }
+            if(kind==='bolt' && random()<.012) buzz=.15+random()*1.6;
+            const swell=impact ? 1 : cast ? x*x*1.7 : flight ? arc : (1-x)**2*.8;
+            const tone1=miss ? 0 : note*share*swell*buzz*(1+.38*Math.sin(turn*wobble*i));
+            lowTurn+=turn*(42+88*Math.exp(-t*16));
+            const thump=impact && !miss ? Math.sin(lowTurn)*Math.exp(-t*8.5)*push2*1.25 : 0;
+            const after=impact && !miss ? (mid*2.6+(top-mid)*roughness)*Math.exp(-t*tail)*1.15 : 0;
+            const sample=airWash+flecks+shell*(glass ? 1.45 : paper ? .19 : .91)+weight+room+tone1+thump+after;
             dc+=.012*(sample-dc);
             // Short raised-cosine ends keep the attack crisp without an edge click.
             const attack=Math.min(1,t/(impact ? .0018 : cast ? .006 : .014));
@@ -195,5 +225,32 @@
         }
     }
 
-    window.WizardFoley=Object.freeze({play,stop});
+    // The wind around a wizard who flies: one soft noise loop that follows the speed.
+    let air;
+    function wind(volume){
+        volume=Math.min(1,Math.max(0,Number(volume)||0));
+        if(!air && !volume) return;
+        const Audio=window.AudioContext || window.webkitAudioContext;
+        if(!Audio) return;
+        try {
+            if(!context || context.state==='closed'){context=new Audio({latencyHint:'interactive'});buffers.clear();air=null;}
+            if(context.state==='suspended') context.resume().catch(()=>{});
+            if(!air){
+                const buffer=context.createBuffer(1,RATE*3,RATE), data=buffer.getChannelData(0), seam=RATE*.4;
+                for(let i=0,b=0;i<data.length;i++){b+=.05*(Math.random()*2-1-b);data[i]=b*3.2;}
+                for(let i=0;i<seam;i++) data[i]=data[i]*(i/seam)+data[data.length-seam+i]*(1-i/seam);
+                const source=context.createBufferSource(), filter=context.createBiquadFilter(), gain=context.createGain();
+                source.buffer=buffer;source.loop=true;source.loopEnd=(data.length-seam)/RATE;
+                filter.type='bandpass';filter.Q.value=.6;gain.gain.value=0;
+                source.connect(filter);filter.connect(gain);gain.connect(context.destination);source.start();
+                air={source,filter,gain};
+            }
+            const now=context.currentTime;
+            air.filter.frequency.setTargetAtTime(260+volume*900,now,.18);
+            air.gain.gain.setTargetAtTime(volume*.5,now,volume?.18:.12);
+            if(!volume){air.source.stop(now+.8);air=null;}
+        } catch {air=null;}
+    }
+
+    window.WizardFoley=Object.freeze({play,stop,wind});
 })();

@@ -1,0 +1,59 @@
+/* The drawn wand: no boxes, marks and italic names over the world, one warm gold accent. */
+#hand { position:absolute; left:0; right:0; top:0; bottom:0; pointer-events:none; color:var(--ui-ink) }
+#hand h3 { margin:0; font:italic 600 2.1rem/1.1 var(--ui-display); text-shadow:0 1px 2px rgba(4,8,14,.95),0 0 .9rem rgba(4,8,14,.75) }
+.sign { position:relative; width:100%; height:100% }
+#hand .sign canvas { position:absolute; left:0; top:0; width:100%; height:100%; transition:opacity .12s }
+#hand .sign canvas:last-child { opacity:0 }
+#hand circle { fill:none; stroke:var(--ddwz-gold); stroke-width:1.6; stroke-dasharray:100; stroke-dashoffset:100; vector-effect:none }
+
+/* Chosen spell, above the slots at the lower right */
+.picked { position:absolute; right:4.6rem; bottom:15.4rem; display:grid; grid-template-columns:auto 6rem; align-items:center; column-gap:1.3rem; text-align:right; transition:opacity .15s }
+.picked.away { opacity:0 }
+.picked::before { content:""; position:absolute; z-index:-1; left:-11rem; right:-4.6rem; top:-7rem; bottom:-6rem; background:radial-gradient(ellipse 100% 50% at 100% 50%,rgba(6,9,14,.88),rgba(6,9,14,.68) 40%,rgba(6,9,14,.24) 74%,transparent) }
+.picked .mark { position:relative; width:6rem; height:6rem; padding:.95rem }
+.picked .mark svg { position:absolute; left:0; top:0; width:100%; height:100%; transform:rotate(-90deg) }
+.picked .mark::after { content:""; position:absolute; left:0; right:0; top:0; bottom:0; border-radius:50%; box-shadow:inset 0 0 0 1px rgba(206,214,230,.42) }
+.picked.cool .sign { opacity:.42 }
+.picked .cost { height:1.5rem; margin-top:.2rem; font:500 1.12rem/1.5rem var(--ui-font); color:var(--ddwz-mana); text-shadow:0 1px 2px #04080e,0 0 .6rem rgba(4,8,14,.9) }
+.picked.dry .cost { color:#f0a58e }
+.picked .keys { grid-column:1/3; display:flex; justify-content:flex-end; gap:1.5rem; margin-top:.85rem; font:500 1.08rem/1 var(--ui-font); color:var(--ui-ink); text-shadow:0 1px 2px #04080e }
+.picked .keys span { display:flex; align-items:center; gap:.55rem }
+.picked .keys .rest { opacity:.5 }
+.picked kbd { min-width:1.9rem; width:auto; height:1.9rem; padding:0 .5rem; border-radius:.95rem; background:rgba(8,11,17,.72) }
+.mouse { position:relative; width:1.2rem; height:1.75rem; border-radius:.6rem; box-shadow:inset 0 0 0 1px var(--ui-ink); overflow:hidden }
+.mouse::after { content:""; position:absolute; top:0; width:50%; height:45%; background:var(--ddwz-gold) }
+.mouse.left::after { left:0 } .mouse.right::after { right:0 } .mouse.middle::after { left:35%; width:30% }
+
+/* Crosshair */
+.cross { position:absolute; left:50%; top:50%; width:4.4rem; height:4.4rem; margin:-2.2rem 0 0 -2.2rem }
+.cross::before { content:""; position:absolute; left:50%; top:50%; width:.36rem; height:.36rem; margin:-.18rem; border-radius:50%; background:#fff; box-shadow:0 0 0 1px rgba(4,8,14,.75); opacity:.72 }
+.cross i { position:absolute; left:50%; top:50%; width:2.7rem; height:2.7rem; margin:-1.35rem; border-radius:50%; opacity:0; transform:scale(1.35); transition:transform .14s ease-out,opacity .14s; box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),0 0 0 1px rgba(4,8,14,.55),inset 0 0 0 2.5px rgba(4,8,14,.45) }
+.cross.aim::before { opacity:1 }
+.cross.aim i { opacity:.85; transform:none }
+.cross.hit::before { background:var(--ddwz-gold) }
+.cross.hit i { opacity:1; transform:scale(.7); box-shadow:inset 0 0 0 2px var(--ddwz-gold),0 0 0 1px rgba(4,8,14,.7) }
+.cross svg { position:absolute; left:0; top:0; width:100%; height:100%; transform:rotate(-90deg) }
+.cross circle { stroke-width:2.4 }
+#hand .cross .full circle { stroke:#fff; stroke-width:3 }
+
+/* Wheel */
+.wheel { position:absolute; left:50%; top:50%; width:45rem; height:45rem; margin:-23.6rem 0 0 -22.5rem; animation:unfold .13s ease-out }
+@keyframes unfold { from { opacity:0; transform:scale(.94) } }
+.wheel::before { content:""; position:absolute; left:-11rem; right:-11rem; top:-11rem; bottom:-11rem; background:radial-gradient(circle closest-side,rgba(8,10,15,.93) 40%,rgba(8,10,15,.82) 64%,rgba(8,10,15,.36) 83%,transparent) }
+.wheel::after { content:""; position:absolute; left:12.6rem; right:12.6rem; top:12.6rem; bottom:12.6rem; border-radius:50%; box-shadow:inset 0 0 0 1px rgba(206,214,230,.24) }
+.wheel .ring { position:absolute; left:0; right:0; top:0; bottom:0 }
+.wheel .spell { position:absolute; width:14rem; margin:-4.7rem 0 0 -7rem; text-align:center; white-space:nowrap }
+.wheel p { height:0; overflow:visible; font:500 1.08rem/1.7 var(--ui-font); color:var(--ui-ink) }
+.wheel .spell .sign { width:6rem; height:6rem; margin:0 auto .25rem; transition:transform .12s ease-out }
+.wheel .spell span { display:block; font:italic 600 1.52rem/1.1 var(--ui-display); color:var(--ui-mark) }
+.wheel .cool .sign,.wheel .dry .sign { opacity:.4 }
+.wheel .dry p { color:#f0a58e }
+.wheel .on .sign { transform:scale(1.14) }
+.wheel .on .sign canvas:first-child { opacity:0 }
+#hand .wheel .on .sign canvas:last-child { opacity:1 }
+.wheel .on span { color:var(--ddwz-gold) }
+.wheel .plain { left:50%; top:50%; margin-top:-4.4rem }
+.wheel .plain .sign { width:5rem; height:5rem }
+.wheel .plain:not(.on) { opacity:.6 }
+.wheel .needle { position:absolute; left:50%; top:50%; width:0; height:0; transition:opacity .1s }
+.wheel .needle::after { content:""; position:absolute; left:-.24rem; top:-10.14rem; width:.48rem; height:.48rem; border-radius:50%; background:var(--ddwz-gold) }

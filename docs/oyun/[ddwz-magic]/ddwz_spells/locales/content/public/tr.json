@@ -726,5 +726,7 @@
   "spell.226.name": "Kırık Çark",
   "spell.226.description": "Hazırlanmış taşı makinenin zayıf dişine gönder.",
   "spell.226.chapter": "Parkur",
-  "spell.226.hint": "Çark durmadan doğru dişi seç."
+  "spell.226.hint": "Çark durmadan doğru dişi seç.",
+  "spell.1000.name": "Temel Atış",
+  "spell.1000.description": "Mana harcamayan kısa atış."
 }

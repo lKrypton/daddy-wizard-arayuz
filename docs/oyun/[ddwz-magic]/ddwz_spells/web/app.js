@@ -219,6 +219,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('message',async({data})=>{
   if(data.action==='foley'){window.WizardFoley?.play(data);return}
+  if(data.action==='wind'){window.WizardFoley?.wind(data.volume);return}
   if(data.action==='silence'){window.WizardFoley?.stop();return}
   if(data.action==='close'){stage.hidden=true;return}
   if(data.action==='book'){
