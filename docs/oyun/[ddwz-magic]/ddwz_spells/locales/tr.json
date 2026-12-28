@@ -495,5 +495,11 @@
   "wand_second": "sn",
   "wand_throw": "At",
   "wand_look": "Nişan",
-  "wand_ready": "%s sonra hazır"
+  "wand_ready": "%s sonra hazır",
+  "duel_dampen": "Çevrendeki kalkanlar söndü.",
+  "setting_group.body": "Bedene etki",
+  "setting.body.enabled.label": "Büyüler düello dışında da sarsar",
+  "setting.body.enabled.help": "Sersemletme, savurma ve görüş daraltma. Hasar vermez.",
+  "setting.body.restMs.label": "İki sarsıntı arası dinlenme",
+  "setting.body.restMs.help": "Bu süre içinde aynı büyücü yeniden etkilenmez."
 }

@@ -47,6 +47,15 @@ select.secili{border-color:var(--yazi)}
 .rozet.orta{background:#38301b;color:#edcb8a}
 .rozet.zayif{background:#3d2320;color:#f2aa9c}
 .rozet.ozgu{background:#2c2840;color:#c4b8f5}
+.rozet.prof{background:#1b3040;color:#a3d3f2}
+.rozet.hazir{background:#1d3524;color:#a5dfb0;white-space:normal;border-radius:12px}
+.alt .rozet{margin-right:7px}
+.efekt img{display:block;width:100%;height:auto;aspect-ratio:420/236;margin-top:8px;border-radius:var(--kose);object-fit:cover;object-position:bottom}
+.efekt img.ilk{object-position:top}
+.efekt .hazir{margin-top:8px}
+#ayrinti figure{margin:12px 0 0}
+#ayrinti img{display:block;width:100%;height:auto;border-radius:var(--kose)}
+#ayrinti figcaption{margin-top:6px;color:var(--soluk);font-size:14px}
 .renkler{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:10px;font-size:14px;color:var(--soluk)}
 .renk{display:inline-flex;align-items:center;gap:5px;margin-left:8px;color:var(--uyari);font-size:13.5px;font-weight:500;vertical-align:-1px;white-space:nowrap}
 .efekt{grid-column:1/-1;margin-top:10px;padding-top:10px;border-top:1px solid var(--cizgi);font-size:14.5px}

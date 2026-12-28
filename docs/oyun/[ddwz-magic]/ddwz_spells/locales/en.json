@@ -495,5 +495,11 @@
   "wand_second": "s",
   "wand_throw": "Cast",
   "wand_look": "Aim",
-  "wand_ready": "ready in %s"
+  "wand_ready": "ready in %s",
+  "duel_dampen": "The shields around you went out.",
+  "setting_group.body": "Effects on the body",
+  "setting.body.enabled.label": "Spells also shake outside a duel",
+  "setting.body.enabled.help": "Daze, push and narrowed sight. It never harms.",
+  "setting.body.restMs.label": "Rest between two shakes",
+  "setting.body.restMs.help": "The same wizard is not affected again within this time."
 }

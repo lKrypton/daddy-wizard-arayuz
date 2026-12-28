@@ -14,8 +14,15 @@
         wind:  [1380, 286,.05, 3,.008], vortex:[960, 174,.13,21,.012],
         briar: [2250, 328,.62,36,.007], leaf: [5200, 680,.38,84,.006],
         water: [2890, 532,.23,68,.017], mist: [3250, 822,.04, 4,.006],
-        scan:  [4340,1090,.14, 9,.013], shadow:[705, 124,.24,24,.011]
+        scan:  [4340,1090,.14, 9,.013], shadow:[705, 124,.24,24,.011],
+        // Voices of single spells
+        amber: [3100,1240,.48,22,.046], crack: [4200,1700,.60,30,.008],
+        shock: [6400, 760,.95,96,.008], pain:  [5200,1900,.50,60,.012],
+        doom:  [ 900,  95,.30,10,.020], hush:  [ 700, 110,.08, 4,.020],
+        pop:   [6200, 980,.70,110,.006], beast: [620,  70,.35,14,.014]
     };
+    const single={130:'crack',229:'amber',317:'shock',338:'pain',340:'doom',346:'hush',347:'pop',350:'beast'};
+    const buzzing=new Set(['bolt','shock','pain']);
     // Delay and force of the rebound, surface frequency shift and extra grit.
     const collisions={
         miss:       [   0,  0, .72,   0],
@@ -41,7 +48,11 @@
         wind:  [[294,370],1.45,3,.16,.35, 3], vortex:[[65,98,131],.58,6,.55,1.20, 3.4],
         briar: [[146,185,220],.80,13,.26,.95, 6], leaf:  [[392,494],1.18,9,.20,.30, 5],
         water: [[262,349,523],1.70,14,.42,.60, 4], mist: [[196,294],.92,2,.22,.10, 3],
-        scan:  [[880,1320],1.50,0,.80,.15,12], shadow:[[87,104,155],.52,5,.62,1.10, 4]
+        scan:  [[880,1320],1.50,0,.80,.15,12], shadow:[[87,104,155],.52,5,.62,1.10, 4],
+        amber: [[620,1490,2480,3720],1.02,9,.70,.60, 8], crack: [[523,784,1046],1.25,0,.35,.35, 9],
+        shock: [[147,220,440],.70,61,.55,1.10, 7], pain:  [[1760,1864,3520],1.12,31,.62,.70, 5],
+        doom:  [[55,82,110],.50,4,.70,2.10, 3], hush:  [[73,110],.40,2,.60,1.50, 3],
+        pop:   [[880,1318,1760],1.35,0,.35,.90, 5], beast: [[41,62,87],.60,9,.80,2.20, 2.6]
     };
     const buffers=new Map(), voices=new Set();
     let context, waking;
@@ -129,7 +140,7 @@
                 turns[j]+=turn*partials[j]*glide*(cast ? .72+.28*x : 1);
                 note+=Math.sin(turns[j])/(1+j*.55)*(impact ? Math.exp(-t*(2.6+j*1.7)) : 1);
             }
-            if(kind==='bolt' && random()<.012) buzz=.15+random()*1.6;
+            if(buzzing.has(kind) && random()<.012) buzz=.15+random()*1.6;
             const swell=impact ? 1 : cast ? x*x*1.7 : flight ? arc : (1-x)**2*.8;
             const tone1=miss ? 0 : note*share*swell*buzz*(1+.38*Math.sin(turn*wobble*i));
             lowTurn+=turn*(42+88*Math.exp(-t*16));
@@ -179,7 +190,7 @@
         if(!packet || !own(gestures,packet.phase) || !own(materials,packet.kind)
             || !Number.isFinite(packet.volume) || packet.volume<=0
             || !Number.isSafeInteger(packet.id) || !Number.isSafeInteger(packet.serial)) return false;
-        const {phase,kind,id,serial}=packet;
+        const {phase,id,serial}=packet, kind=single[id] || packet.kind;
         const verdict=phase==='impact' && own(collisions,packet.verdict)?packet.verdict:'';
         const volume=Math.min(1,packet.volume);
         const identity=[serial,id,phase].join('/');
@@ -196,7 +207,7 @@
             // queue of old attacks to be released on the next user gesture.
             if(context.state==='suspended' && !context.startRendering){
                 if(waking) return false;
-                const pending={at:performance.now(),packet:{phase,kind,id,verdict,volume,serial}};
+                const pending={at:performance.now(),packet:{phase,kind:packet.kind,id,verdict,volume,serial}};
                 waking=pending;
                 context.resume().then(()=>{
                     if(waking!==pending) return;

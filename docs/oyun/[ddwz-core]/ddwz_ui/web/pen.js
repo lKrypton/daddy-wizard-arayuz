@@ -78,7 +78,8 @@ const folioMarks=[
   'quill shell needle star bolt drop star needle bolt',
   'leaf star needle bolt star needle bolt spiral shield',
   'mirror moon ash fire quill needle eye quill tide',
-  'star moon'
+  'star moon fire star spiral quill shield bond ash fire',
+  'eye leaf drop tide bark'
 ].flatMap(row=>row.split(' '));
 function etching(c,id,p,ink){
   const motif=folioMarks[id-9],page=Math.floor(id/9);
