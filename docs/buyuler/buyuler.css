@@ -12,17 +12,26 @@ textarea{width:100%;resize:vertical;field-sizing:content;max-height:320px}
 ::placeholder{color:var(--soluk);opacity:1}
 select{padding-right:6px;cursor:pointer}
 select.secili{border-color:var(--yazi)}
-#ozet{display:flex;flex-wrap:wrap;gap:14px 34px;margin:22px 0 20px}
-#ozet div{display:flex;flex-direction:column-reverse}
-#ozet dt{color:var(--soluk);font-size:14px}
-#ozet dd{margin:0;font-size:26px;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}
+#ozet{display:flex;flex-wrap:wrap;gap:4px 22px;margin:10px 0 18px;font-size:15px}
+#ozet div{display:flex;gap:7px}
+#ozet dt{color:var(--soluk)}
+#ozet dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
+#ozet .ayri{flex-basis:100%}
+#bolumler{display:flex;flex-wrap:wrap;gap:6px}
+#bolumler a{padding:9px 16px;border-radius:var(--kose);background:var(--yuzey);color:var(--yazi);font-weight:600;text-decoration:none}
+#bolumler a:hover{background:var(--yuzey2)}
+#bolumler a[aria-current]{background:var(--yazi);color:var(--zemin)}
+#aciklama{margin-top:12px}
+#ek{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}
+[hidden]{display:none!important}
 .im{flex:none;width:24px;height:24px;background:var(--r);-webkit-mask:var(--s) center/contain no-repeat;mask:var(--s) center/contain no-repeat}
 #suzgec{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 #ara{flex:1 1 250px;max-width:340px}
 #cubuk{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:16px 0 12px}
 #sayi{flex:1 1 200px;color:var(--soluk);font-size:14px}
+#sayi:empty{flex-basis:0}
 #kartlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
-.kart{display:grid;grid-template-columns:44px 1fr;gap:2px 12px;align-content:start;padding:14px;border-radius:10px;background:var(--yuzey);cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 262px}
+.kart{display:grid;grid-template-columns:44px 1fr;gap:2px 12px;align-content:start;padding:14px;border-radius:10px;background:var(--yuzey);cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 290px}
 .kart:hover{background:#191c21}
 .kart.secik{box-shadow:0 0 0 2px var(--yazi)}
 .kart>.im{grid-row:1/3;width:44px;height:44px}
@@ -34,10 +43,15 @@ select.secili{border-color:var(--yazi)}
 .uc dt{color:var(--soluk)}
 .uc dd{margin:0;overflow-wrap:anywhere}
 .rozet{display:inline-block;padding:1px 9px;border-radius:99px;background:var(--yuzey2);color:var(--soluk);font-size:13px;font-weight:600;white-space:nowrap}
-.rozet.ayni{background:#1d3524;color:#a5dfb0}
-.rozet.benzer{background:#38301b;color:#edcb8a}
+.rozet.iyi{background:#1d3524;color:#a5dfb0}
+.rozet.orta{background:#38301b;color:#edcb8a}
+.rozet.zayif{background:#3d2320;color:#f2aa9c}
 .rozet.ozgu{background:#2c2840;color:#c4b8f5}
 .renkler{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:10px;font-size:14px;color:var(--soluk)}
+.renk{display:inline-flex;align-items:center;gap:5px;margin-left:8px;color:var(--uyari);font-size:13.5px;font-weight:500;vertical-align:-1px;white-space:nowrap}
+.efekt{grid-column:1/-1;margin-top:10px;padding-top:10px;border-top:1px solid var(--cizgi);font-size:14.5px}
+.efekt .on{color:var(--soluk)}
+.efekt .rozetler{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .renkler>span{display:inline-flex;align-items:center;gap:6px}
 .nokta{flex:none;width:14px;height:14px;border-radius:50%;background:var(--r);box-shadow:0 0 0 1px #ffffff40}
 .nokta.bos{background:none;box-shadow:inset 0 0 0 1.5px #6b7078}
@@ -100,7 +114,6 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 .bas .im{width:72px;height:72px}
 .bas h2{font-size:24px;line-height:1.15;font-weight:700}
 .bas .rozet{margin-right:5px}
-#liste{grid-template-columns:minmax(0,1fr)}#liste a{padding-right:4px;white-space:nowrap}#liste a sup{margin-left:3px}
 .bas p{margin-top:3px;color:var(--soluk);font-size:14px}
 #ayrinti>.ne{margin:14px 0 4px;font-size:16px}
 #ayrinti h3{margin:22px 0 0;font-size:16px;font-weight:650}
@@ -130,8 +143,10 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
   #kapat{display:block}
 }
 @media (max-width:700px){
-  #ozet{gap:12px 24px}#ozet dd{font-size:22px}
+  #ozet{gap:2px 18px}
+  #bolumler a{flex:1 1 calc(50% - 3px);padding:9px 10px;text-align:center}
   #ara{flex-basis:100%;max-width:none}
+  #cok{flex:1 1 calc(50% - 4px)}
   #suzgec select{flex:1 1 calc(50% - 4px);min-width:0}
   input[type=text],input[type=search],select,textarea,form textarea,form input,form select,.alan textarea{font-size:16px}
   .satir{grid-template-columns:1fr;gap:0}.satir dd{margin-bottom:8px}
