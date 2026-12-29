@@ -89,7 +89,7 @@ function startRegister(){
   }
   signature.onpointerdown=e=>{
     if(waiting||!editing||e.button!==0||!e.isPrimary)return;
-    signature.setPointerCapture(e.pointerId);drawing=true;drawInk(e,true)
+    signature.setPointerCapture(e.pointerId);drawing=true;post('sfx',{name:'sign'});drawInk(e,true)
   };
   signature.onpointermove=e=>{if(drawing&&e.isPrimary&&!waiting)drawInk(e,false)};
   signature.onpointerup=signature.onpointercancel=signature.onlostpointercapture=()=>{
@@ -107,6 +107,10 @@ function startRegister(){
     if(confirmed||!editing||!waiting||document.body.hidden)return;
     confirmed=true;paintProof();form.classList.add('sealed');el('seal-label').textContent=text.sealed;
     el('status').textContent='';
+    if(demo)return thud();
+    post('sfx',{name:'seal'}).then(done=>{if(!done.ok)thud()});
+  }
+  function thud(){
     try{
       if(!audio||audio.state!=='running')return;
       const hit=audio.createBufferSource(),buf=audio.createBuffer(1,Math.floor(audio.sampleRate*.26),audio.sampleRate);
@@ -216,13 +220,14 @@ function startRegister(){
     if(waiting || index<0 || index>=header.children.length)return;
     selected=index;
     const data=info.entries[index];
+    if(data)keepDraft(false);
     const wasEditing=editing;
     editing=!data;
     document.body.classList.toggle('writing',editing);
     if(editing){
       el('folio').textContent=text.volume+'  '+String(index+1).padStart(2,'0');
       el('seal-label').textContent=text.seal;
-      if(!wasEditing)clearInk()
+      if(!wasEditing){clearInk();fillDraft()}
     }else hideLetter();
     el('bio').hidden=editing;form.hidden=!editing;
     el('status').textContent='';el('retry').hidden=true;
@@ -242,15 +247,19 @@ function startRegister(){
     if(editing)fields.firstname.focus({preventScroll:true});
   }
   // What was written stays until the character exists, so a failed attempt never empties the letter.
-  function keepDraft(){
+  // writing says whether the letter itself was open, only then it opens again.
+  function keepDraft(writing){
     const names=['firstname','lastname','nationality','birthdate'];
-    if(!editing||!names.some(k=>fields[k].value))return;
-    draft={values:names.map(k=>[k,fields[k].value]),gender,strokes,count:info.entries.length};
+    if(!editing||!(names.some(k=>fields[k].value)||strokes.length||gender))return;
+    draft={writing,values:names.map(k=>[k,fields[k].value]),gender,strokes,count:info.entries.length};
   }
   function restoreDraft(){
     if(draft&&draft.count!==info.entries.length)draft=null;
-    if(!draft||info.canCreate===false)return;
-    gender=draft.gender;select(info.entries.length);
+    if(draft?.writing&&info.canCreate!==false)select(info.entries.length);
+  }
+  function fillDraft(){
+    if(!draft)return;
+    gender=draft.gender;
     for(const [k,value] of draft.values)fields[k].value=value;
     strokes=draft.strokes.slice();
     inkBrush.strokeStyle='#1b3142';inkBrush.lineWidth=4;inkBrush.lineCap='round';inkBrush.beginPath();
@@ -280,7 +289,7 @@ function startRegister(){
       header.append(button);
     }
     if(typeof paint==='function')paint(header);
-    if(count)select(0,false);else failure(info.blocked||'failed');
+    if(count)select((info.latest||1)-1,false);else failure(info.blocked||'failed');
     if(info.blocked&&count)el('status').textContent=text[info.blocked];
     if(count)restoreDraft();
   }
@@ -396,7 +405,7 @@ function startRegister(){
   });
   function receive({action,lang,data}){
     if(action==='ddwzConfirmed'){stamp();return}
-    keepDraft();
+    keepDraft(true);
     if(action==='close'){revision++;hideLetter();form.reset();document.body.hidden=true;return}
     if(!['open','error'].includes(action))return;
     locale(lang);document.body.hidden=false;

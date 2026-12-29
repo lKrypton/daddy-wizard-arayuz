@@ -204,6 +204,7 @@
   "web.face": "Yüz kodu",
   "web.faceHint": "Yüzünü taşımak için kodu sakla ya da bir kod yapıştır.",
   "web.faceCopy": "Kodu kopyala",
+  "web.copyFailed": "Kopyalanamadı. Yeniden dene.",
   "web.faceCopied": "Kopyalandı",
   "web.faceWear": "Kodu buraya yapıştır",
   "error.exists": "Bu adda bir kombinin var.",

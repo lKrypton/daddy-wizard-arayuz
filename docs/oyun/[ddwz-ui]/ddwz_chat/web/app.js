@@ -14,7 +14,8 @@ const groups = {near: ['near', 'me', 'scene']}; // Tabs that collect more than o
 const writable = ['near', 'ooc', 'house', 'role', 'staff'];
 let labels = {}, limit = 200, view = {size: 100, shade: 70, stamps: true, mode: 'auto'};
 let channels = [{id: 'near'}], tab = 'all', open = false, drawn = page;
-let lines = [], past = [], at = -1, draft = '', commands = new Map(), tips = [], picked = 0;
+let lines = [], past = [], at = -1, draft = '', kept = '', chosen = false, // kept: words of a box that was closed unsent.
+  commands = new Map(), tips = [], picked = 0;
 const unread = new Set();
 
 // Keep the last baseline in view when a drawer reduces the reading area.
@@ -85,7 +86,7 @@ function add(data) {
   const log = $('log'), bottom = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
   log.querySelector('.none')?.remove();
   log.append(row(line));
-  if (!bottom) return;
+  if (!bottom) return void drawn++; // Older lines are counted from the newest one.
   while (log.childElementCount > drawn) log.firstElementChild.remove();
   log.scrollTop = log.scrollHeight;
 }
@@ -118,6 +119,7 @@ function drawTabs() {
 }
 function choose(id) {
   tab = id;
+  at = -1;
   drawn = page;
   unread.delete(id);
   drawTabs();
@@ -206,6 +208,7 @@ function suggest() {
   box.hidden = !tips.length;
 }
 function complete(command) {
+  chosen = false;
   const words = $('text').value.split(' ').slice(1);
   $('text').value = command.name + ' ' + words.join(' ');
   $('text').focus();
@@ -216,10 +219,11 @@ function show() {
   open = true;
   at = -1;
   picked = 0;
+  chosen = false;
   drawn = page;
   if (!tabs().includes(tab)) tab = 'all';
   document.body.classList.add('open');
-  $('text').value = '';
+  $('text').value = kept;
   count();
   suggest();
   drawTabs();
@@ -235,33 +239,35 @@ function hide() {
   unread.clear();
   draw();
 }
-const cancel = () => { hide(); post('cancel'); };
+const cancel = () => { kept = $('text').value; hide(); post('cancel'); };
 function send() {
   const text = $('text').value.trim();
   if (!text) return cancel();
   if (count() > limit) return;
-  if (past[0] !== text) past.unshift(text);
+  if (past[0]?.text !== text || past[0].to !== target()) past.unshift({text, to: target()});
   past.length = Math.min(past.length, 30);
+  kept = '';
   hide();
   post('send', {channel: target(), text});
 }
 
 function recall(step) {
-  if (at + step < -1 || at + step >= past.length) return;
+  const mine = past.filter(p => p.to === target() || p.text.startsWith('/')); // Words for the house never come back in another channel.
+  if (at + step < -1 || at + step >= mine.length) return;
   if (at === -1) draft = $('text').value;
   at += step;
-  $('text').value = at === -1 ? draft : past[at];
+  $('text').value = at === -1 ? draft : mine[at].text;
   count();
   suggest();
 }
 addEventListener('keydown', event => {
-  if (!open) return;
+  if (!open) return void (event.key === 'Escape' && post('cancel')); // A key heard while closed means the game still lends the focus.
   const list = tips.length > 1;
   if (event.key === 'Escape') cancel();
-  else if (event.key === 'Enter') send();
+  else if (event.key === 'Enter') chosen && tips.length && !$('text').value.includes(' ') ? complete(tips[picked]) : send();
   else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
     const up = event.key === 'ArrowUp';
-    if (list && at === -1) { picked = (picked + (up ? tips.length - 1 : 1)) % tips.length; suggest(); }
+    if (list && at === -1) { picked = (picked + (up ? tips.length - 1 : 1)) % tips.length; chosen = true; suggest(); }
     else recall(up ? 1 : -1);
   } else if (event.key === 'Tab') {
     if (tips.length) complete(tips[picked]);
@@ -272,7 +278,7 @@ addEventListener('keydown', event => {
   } else return;
   event.preventDefault();
 });
-$('text').addEventListener('input', () => { at = -1; picked = 0; count(); suggest(); });
+$('text').addEventListener('input', () => { at = -1; picked = 0; chosen = false; count(); suggest(); });
 // A click on the game world closes the box. A click inside keeps the text selected.
 addEventListener('mousedown', event => { if (open && !$('chat').contains(event.target)) cancel(); });
 
@@ -287,12 +293,24 @@ const actions = {
     apply();
     drawTabs();
   },
-  channels(list) { channels = list; if (!tabs().includes(tab)) tab = 'all'; drawTabs(); },
+  channels(list) {
+    channels = list;
+    if (!tabs().includes(tab)) { // Words meant for a lost channel must not reach another one.
+      tab = 'all';
+      $('text').value = kept = '';
+      count();
+      suggest();
+      if (open) draw();
+    }
+    drawTabs();
+  },
   line: add,
   suggest(list) { for (const c of list) if (c?.name) commands.set(c.name.toLowerCase(), c); if (open) suggest(); },
   forget(name) { commands.delete(String(name).toLowerCase()); },
   clear() { lines = []; unread.clear(); draw(); drawTabs(); },
+  leave() { past = []; tab = 'all'; channels = [{id: 'near'}]; draft = kept = $('text').value = ''; actions.clear(); }, // Nothing of this character stays.
   cover(on) { document.body.classList.toggle('cover', on && !open); },
+  corner(height) { document.documentElement.style.setProperty('--top', Math.min(40, Math.max(20, height * 100 + 1.5)) + 'vh'); }, // Below what the HUD keeps up there.
   open: show,
   close() { if (open) hide(); }
 };

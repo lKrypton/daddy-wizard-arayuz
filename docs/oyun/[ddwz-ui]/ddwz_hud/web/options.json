@@ -7,7 +7,7 @@
   "roam":{"part_identity":"auto","part_place":"auto","part_voice":"auto","part_spells":"auto","part_belt":"auto","part_potions":"auto","gauge_hp":"auto","gauge_armour":"auto","gauge_mana":"auto","gauge_hunger":"low","gauge_thirst":"low","map":"vehicle"},
   "bare":{"part_identity":"off","part_compass":"off","part_place":"auto","part_voice":"auto","part_belt":"auto","part_potions":"auto","gauge_armour":"low","gauge_hunger":"low","gauge_thirst":"low","map":"vehicle"},
   "mirror":{"flip":["vitals","spells","belt","potions","effects"]},
-  "stream":{"part_identity":"off","part_place":"off","money":false}
+  "stream":{"part_identity":"off","part_place":"off","money":false,"map":"off"}
 },
 "fields":[
   {"key":"style","group":"style","base":"dial","in":["dial","brush","flask","stars"]},

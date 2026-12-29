@@ -1,5 +1,6 @@
 // Short soft tones, made on the spot. The volume is the player's.
 import {get} from './view.js';
+import {post} from './app.js';
 
 let desk;
 const tunes={
@@ -7,10 +8,13 @@ const tunes={
   turn:[[880,0]],open:[[523,0],[784,.06]],shut:[[784,0],[523,.06]]
 };
 const quietAt={};
-export function chime(name){
+export function chime(name,own=name){
   const loud=get('sound')/100,menu=['turn','open','shut'].includes(name),now=performance.now();
-  if(!loud||menu&&!get('clicks')||now-(quietAt[name]||-1e4)<(menu?45:4000))return;
-  quietAt[name]=now;
+  if(!loud||menu&&!get('clicks')||now-(quietAt[own]||-1e4)<(menu?45:4000))return;
+  quietAt[own]=now;
+  post('sfx',{name:own,loud}).then(done=>{if(!done)tone(name,loud,menu)});
+}
+function tone(name,loud,menu){
   desk??=new AudioContext();
   desk.resume().catch(()=>{});
   for(const [tone,at] of tunes[name]){

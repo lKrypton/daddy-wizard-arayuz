@@ -306,8 +306,13 @@ small { font-size: var(--ui-small); }
 .contents > :not(input),.contents > input:last-child { grid-column: 1/-1; }
 .contents > input + button { grid-column: 2; }
 .contents > button:first-child,.history > button { justify-self: start; align-self: start; }
-.contents .w-table :is(th,td):first-child { width: 42%; }
-.contents .w-table :is(th,td):last-child { width: 24%; }
+.switches + .manuscript .caution:disabled { opacity: .5; }
+.contents.switches { grid-template-rows: auto auto auto minmax(10rem,1fr); }
+.contents:not(.switches) .w-table :is(th,td):first-child { width: 42%; }
+.contents:not(.switches) .w-table :is(th,td):last-child { width: 24%; }
+.switches .w-table :is(th,td):first-child { width: 8%; }
+.switches .w-table :is(th,td):nth-child(2) { width: 15%; }
+.switches .w-table :is(th,td):nth-child(4) { width: 14%; }
 .manuscript { flex: 1.45; display: flex; flex-wrap: wrap; gap: var(--g); align-content: flex-start; align-items: center; }
 .manuscript > .record { max-height: 50vh; }
 .manuscript > .record > .w-legend { display: none; }

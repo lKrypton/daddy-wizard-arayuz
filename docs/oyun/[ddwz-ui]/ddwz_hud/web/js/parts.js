@@ -205,7 +205,7 @@ function gaugeState(key){
   const gauge=el('.gauge.'+key),mode=get('gauge_'+key),low=+gauge.dataset.value<=(get('low_'+key)||get('low'));
   const shown=mode==='on'||(mode==='low'||mode==='auto')&&low||mode==='auto'&&!!moved[key];
   gauge.classList.toggle('off',mode==='off');
-  if(low&&!gauge.classList.contains('low')&&!gauge.hidden&&gauge.dataset.known){mark(gauge,'warn',900);chime('warn')}
+  if(low&&!gauge.classList.contains('low')&&!gauge.hidden&&gauge.dataset.known){mark(gauge,'warn',900);chime('warn',key==='armour'?'warn':key)}
   gauge.dataset.known=1;
   gauge.classList.toggle('low',low);
   if(gauge.classList.contains('away')===!shown)return;
@@ -305,7 +305,7 @@ const draw={
     stir('identity');
   },
   money({data,at}){fillPouch('.money',data,at);stir('identity');stir('purse')},
-  bank({data,at}){fillPouch('.vault',data,at)},
+  bank({data,at}){fillPouch('.vault',data,at);if(data?.delta)stir('purse')},
   logo({image}){
     const picture=el('img',part.logo);
     picture.onerror=()=>part.logo.classList.add('blank');
@@ -355,6 +355,7 @@ const draw={
   },
   compass,
   keys({keys}){
+    part.belt.querySelectorAll('kbd').forEach((k,i)=>set(k,beltKey(i)));
     part.hints.querySelectorAll('kbd').forEach((k,i)=>{k.parentElement.hidden=!present(keys?.[i]);k.textContent=keys?.[i]||''});
     stir('hints',20000);
   },
@@ -441,6 +442,13 @@ const draw={
       for(const text of data.options||[])node(list,'span','',text);
       const thread=node(card,'b');
       thread.style.setProperty('--life',life+'ms');thread.style.setProperty('--gone',left-life+'ms');
+      if(!get('calm')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+      thread.style.animation='none'; // Without motion the time left is shown in steps.
+      (function step(){
+        if(!thread.isConnected)return;
+        thread.style.transform='scaleX('+Math.max(0,(at+life-now())/life).toFixed(3)+')';
+        setTimeout(step,1000);
+      })();
     };
     if(isShown(card))swap(card,fill,aside('lesson'),0);else{fill();reveal(card,true,{...beside,x:aside('lesson')})}
     lessonSpace();
@@ -581,6 +589,7 @@ function talk(){
   box.querySelectorAll('i').forEach((n,i)=>n.classList.toggle('lit',i<level));
   hold('voice',talking);
 }
+const beltKey=i=>seen('keys')?.belt?.[i]??i+1;
 // A place changes only when its own thing does, so the rest stands still.
 function shelf(name,list,count){
   const box=part[name],text=JSON.stringify(list||false);
@@ -591,7 +600,7 @@ function shelf(name,list,count){
   if(!list?.length)return box.replaceChildren();
   while(box.children.length<count){
     const i=box.children.length;
-    node(div(box,'ready'),count===5?'kbd':'i','',count===5?i+1:'');
+    node(div(box,'ready'),count===5?'kbd':'i','',count===5?beltKey(i):'');
   }
   [...box.children].forEach((slot,i)=>{
     const item=list[i]||null,key=item?item.image||item.label||'?':'';
@@ -623,7 +632,7 @@ export function receive(action,message){
   message.at=now();
   if(action==='voice')message.from=facts.voice?.level;
   facts[action]=message;
-  if(draw[action]&&!(action in trial)&&part.vitals)draw[action](message);
+  if(draw[action]&&!(action in trial)&&part.vitals&&!stage.classList.contains('swap'))draw[action](message);
 }
 // The editor shows a made up moment. Without one the real facts return.
 export function pretend(moment){

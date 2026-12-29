@@ -168,6 +168,7 @@ const pages={
   quick(box){
     if(allowed('style')){
       const group=div(box,'styles');
+      group.dataset.key='style';
       for(const name of offered())
         pick(group,'style '+name,say('style_'+name),()=>get('style')===name,()=>put({style:name}),art=>sign(art,name));
     }
@@ -235,6 +236,7 @@ const pages={
   },
   look(box){
     const field=fields.get('accent'),group=div(box,'accents');
+    group.dataset.key='accent';
     for(const name of field.in){
       const one=pick(group,'accent',say('accent_'+name),()=>get('accent')===name,()=>{put({accent:name});go('look')},art=>art.dataset.accent=name);
       one.title=say('accent_'+name);
@@ -339,6 +341,8 @@ function mixer(box){
     [hue,light]=toHue(rgb);paint(rgb);
   });
 }
+const picture=()=>JSON.stringify({set:state.set,at:state.at,ride:state.ride,saved:state.saved});
+const loose=name=>allowed('move')&&!get('lock_'+name);
 function store(){post('saved',state.saved);refreshEditor(true)}
 function rename(line,one){
   const field=node(null,'input','name');
@@ -346,7 +350,7 @@ function rename(line,one){
   line.firstChild.replaceWith(field);field.focus();field.select();
   const done=()=>{one.name=field.value.trim()||one.name;store()};
   field.addEventListener('blur',done,{once:true});
-  field.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape'){e.stopPropagation();field.blur()}});
+  field.addEventListener('keydown',e=>{if(e.key==='Escape')field.value=one.name;if(e.key==='Enter'||e.key==='Escape'){e.stopPropagation();field.blur()}});
 }
 function copy(text){
   const field=node(room,'textarea');
@@ -415,7 +419,7 @@ function build(){
   command(keys,'reset_page','',resetPage,()=>pageKeys().length>0);
   command(keys,'reset','',()=>{replace({set:{},at:{},ride:{set:{},at:{}}},'reset');tell(say('was_reset'))},()=>Object.keys(state.set).length||Object.keys(state.at).length);
   if(allowed('cinema'))command(keys,'cinema','',()=>inGame?post('cinema'):0);
-  command(keys,'discard','',()=>{replace(JSON.parse(before),'discard');shut()},()=>JSON.stringify({set:state.set,at:state.at,ride:state.ride})!==before);
+  command(keys,'discard','',()=>{const old=JSON.parse(before);replace(old,'discard');state.saved=old.saved;store();shut()},()=>picture()!==before);
   command(keys,'close','Esc',shut);
   note=div(room,'note');note.hidden=true;
   set(div(room,'moving'),say('moving_help'));
@@ -541,11 +545,11 @@ function grip(frame,name){
     if(!together.has(name))together.clear();
     choose(name);outline();frame.setPointerCapture(e.pointerId);
     const box=rect(name);
-    const others=[...together].filter(n=>n!==name).map(n=>[n,rect(n)]);
+    const others=[...together].filter(n=>n!==name&&loose(n)).map(n=>[n,rect(n)]);
     from={x:e.clientX,y:e.clientY,box,others,drag:false,tag:'drag '+performance.now()};
   });
   frame.addEventListener('pointermove',e=>{
-    if(!from||!allowed('move')||get('lock_'+name))return;
+    if(!from||!loose(name))return;
     const dx=(e.clientX-from.x)/screen.unit,dy=(e.clientY-from.y)/screen.unit;
     if(!from.drag&&Math.hypot(dx,dy)<4)return;
     if(!from.drag){from.drag=true;flag('dragging',true);if(name==='vitals'||together.has('vitals'))carry(true)}
@@ -563,7 +567,7 @@ function grip(frame,name){
   };
   frame.addEventListener('pointerup',drop);
   frame.addEventListener('pointercancel',drop);
-  frame.addEventListener('dblclick',()=>allowed('move')&&move(name,null));
+  frame.addEventListener('dblclick',()=>loose(name)&&move(name,null));
   frame.addEventListener('wheel',e=>{
     e.preventDefault();choose(name);
     if(allowed('parts'))nudge('size_'+name,e.deltaY<0?1:-1);
@@ -632,14 +636,14 @@ function guides(x,y){
   if(y!==undefined)level.style.transform='translateY('+y+'px)';
 }
 function setMoving(on){
-  on=on&&!!chosen&&allowed('move')&&!get('lock_'+chosen);
+  on=on&&!!chosen&&loose(chosen);
   if(on===moving)return;
   moving=on;flag('steering',on);
   if(!on)guides();
 }
 function push(dx,dy,far){
   const k=far?10:1,tag='step '+chosen;
-  const boxes=(together.size?[...together]:[chosen]).map(n=>[n,rect(n)]);
+  const boxes=(together.size?[...together]:[chosen]).filter(loose).map(n=>[n,rect(n)]);
   for(const [name,{x,y,w,h}] of boxes)move(name,toPlace(...inside(x+dx*k,y+dy*k,w,h,borders(name)),w,h),tag);
 }
 
@@ -684,7 +688,7 @@ function act(name){
 export function openEditor(at){
   opened=true;chosen=null;moving=false;together.clear();
   forget();room.className='';stage.classList.remove('clear');veil.className='';
-  before=JSON.stringify({set:state.set,at:state.at,ride:state.ride});
+  before=picture();
   for(const box of [room,veil]){box.getAnimations().forEach(way=>way.cancel());box.hidden=false}
   shownMap=get('map');
   build();setEditing(true);
@@ -739,7 +743,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyG')return void room.classList.toggle('grid');
   if(e.code==='KeyL'&&chosen&&allowed('move'))return put({['lock_'+chosen]:!get('lock_'+chosen)});
   if(e.code==='KeyM')return setMoving(true);
-  if(e.code==='KeyR'&&chosen&&tab==='parts')return move(chosen,null);
+  if(e.code==='KeyR'&&chosen&&tab==='parts')return loose(chosen)&&move(chosen,null);
   if(e.key==='F2'&&line.rename)return line.rename();
   if(e.key==='Delete'&&line.drop)return line.drop();
   if(e.key==='Delete'&&chosen&&chosen!=='vitals'&&allowed('parts'))return put({['part_'+chosen]:get('part_'+chosen)==='off'?state.base['part_'+chosen]:'off'});

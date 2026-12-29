@@ -633,7 +633,7 @@ document.addEventListener('keydown', event => {
     if (!view || view.kind === 'progress' || event.isComposing) return
     if (event.key === 'Escape') {
         event.preventDefault()
-        if (!event.repeat) act('cancel',{key:event.key})
+        if (!event.repeat) view.kind === 'radial' ? back() : act('cancel',{key:event.key}) // The hub of a wheel promises a step back.
         return
     }
     if (event.key === 'Tab') return tab(event)

@@ -33,9 +33,9 @@ button:focus-visible, #view input:focus-visible {
     0 1px 2px var(--dark), 0 1px 4px rgba(var(--night),.75);
   --stroke: polygon(0 57%,14% 19%,43% 12%,68% 29%,100% 45%,73% 69%,36% 100%,9% 79%);
   --rail: calc(5 * var(--u));
-  position: absolute; top: 20vh; left: 3.6vw; isolation: isolate;
+  position: absolute; top: var(--top,20vh); left: 3.6vw; isolation: isolate;
   --width: min(38vw, max(30rem, calc(31.4 * var(--u))));
-  --height: min(calc(25.7 * var(--u)), 49vh);
+  --height: min(calc(25.7 * var(--u)), 49vh, calc(82vh - var(--top,20vh)));
   width: var(--width); height: var(--height);
   display: flex; flex-direction: column; pointer-events: none;
   font-size: var(--u); color: var(--ddwz-paper); text-shadow: var(--edge);

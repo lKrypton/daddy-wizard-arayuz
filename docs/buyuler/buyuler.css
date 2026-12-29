@@ -48,11 +48,9 @@ select.secili{border-color:var(--yazi)}
 .rozet.zayif{background:#3d2320;color:#f2aa9c}
 .rozet.ozgu{background:#2c2840;color:#c4b8f5}
 .rozet.prof{background:#1b3040;color:#a3d3f2}
-.rozet.hazir{background:#1d3524;color:#a5dfb0;white-space:normal;border-radius:12px}
 .alt .rozet{margin-right:7px}
 .efekt img{display:block;width:100%;height:auto;aspect-ratio:420/236;margin-top:8px;border-radius:var(--kose);object-fit:cover;object-position:bottom}
 .efekt img.ilk{object-position:top}
-.efekt .hazir{margin-top:8px}
 #ayrinti figure{margin:12px 0 0}
 #ayrinti img{display:block;width:100%;height:auto;border-radius:var(--kose)}
 #ayrinti figcaption{margin-top:6px;color:var(--soluk);font-size:14px}

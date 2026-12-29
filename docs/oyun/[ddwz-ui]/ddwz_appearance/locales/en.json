@@ -204,6 +204,7 @@
   "web.face": "Face code",
   "web.faceHint": "Keep the code to carry your face over, or paste one.",
   "web.faceCopy": "Copy the code",
+  "web.copyFailed": "Could not copy. Try again.",
   "web.faceCopied": "Copied",
   "web.faceWear": "Paste a code here",
   "error.exists": "You already have an outfit with this name.",

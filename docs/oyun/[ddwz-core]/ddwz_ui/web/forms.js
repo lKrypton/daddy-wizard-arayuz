@@ -86,6 +86,12 @@ function choiceGroup(box, field, id, words, el, button) {
             else first?.focus()
         })
     }
+    box.addEventListener('keydown', event => { // The first Esc closes the open list, the next one the form.
+        if (event.key !== 'Escape' || group.hidden) return
+        event.preventDefault()
+        event.stopPropagation()
+        toggle(false)
+    })
     group.addEventListener('keydown', event => {
         if (event.key === 'Enter') {
             event.preventDefault()

@@ -3,7 +3,7 @@ const el=selector=>document.querySelector(selector);
 const tr=new URLSearchParams(location.search).get('lang')!=='en';
 const post=(action,value={})=>fetch('https://'+GetParentResourceName()+'/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)}).catch(()=>{});
 const columns=6,size=columns*5;
-let packet,chosen=6,origin='all',chapter='',query='',matches=[],words=[],chapters=[],totals={};
+let packet,chosen=6,origin='all',chapter='',query='',matches=[],words=new Map(),chapters=[],totals={};
 let previous={};
 function node(tag,content){
   const item=document.createElement(tag);
@@ -12,15 +12,19 @@ function node(tag,content){
 }
 // Only the shared kit's canvas markup is parsed. All labels use textContent.
 const drawing=(name,tone)=>document.createRange().createContextualFragment(art(name,tone));
-const sig=(i,tone)=>drawing('sig'+Number(packet.spells[i]?.sigil??i),tone);
+// Numbers of deleted spells are missing in the book, so a place is not a number.
+const spell=id=>packet.spells.find(s=>s.id===id);
+const sig=(i,tone)=>drawing('sig'+Number(spell(i)?.sigil??i),tone);
 const fold=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 // all, world: spells of the books, films and games, ours: our own ideas.
-const within=({ours})=>origin==='all'||origin==='ours'===!!ours;
+// A closed spell is not in the book. Only a tester who asked for the closed ones has them (shut).
+const known=s=>!s.closed||packet.shut;
+const within=s=>known(s)&&(origin==='all'||origin==='ours'===!!s.ours);
 // Text for searching and the chapter list are built once per book, the chapters again for each origin.
 function study(){
-  const l=packet.labels,ours=packet.spells.filter(s=>s.ours).length;
-  words=packet.spells.map(({id,mode})=>fold([l['name'+id],l['group'+id],l['mode_'+mode],l['hint'+id]].join(' ')));
-  totals={all:words.length,world:words.length-ours,ours};
+  const l=packet.labels,all=packet.spells.filter(known),ours=all.filter(s=>s.ours).length;
+  words=new Map(packet.spells.map(({id,mode})=>[id,fold([l['name'+id],l['group'+id],l['mode_'+mode],l['hint'+id]].join(' '))]));
+  totals={all:all.length,world:all.length-ours,ours};
   sort();
 }
 function sort(){
@@ -37,7 +41,7 @@ function leaveSearch(){
 }
 function findSpells(){
   const term=fold(query.trim()),num=term.replace(/^#/,''),l=packet.labels;
-  matches=packet.spells.filter(within).filter(({id})=>term ? (/^\d+$/.test(num)?id===Number(num):words[id].includes(term)) : !chapter||l['group'+id]===chapter);
+  matches=packet.spells.filter(within).filter(({id})=>term ? (/^\d+$/.test(num)?id===Number(num):words.get(id).includes(term)) : !chapter||l['group'+id]===chapter);
   const named=({id})=>fold(l['name'+id]).includes(term)?0:1;
   if(term)matches.sort((a,b)=>named(a)-named(b));
   if(matches.length&&!matches.some(x=>x.id===chosen))chosen=matches[0].id;
@@ -48,6 +52,7 @@ function turn(step,focusSpell=false){
   const at=matches.findIndex(x=>x.id===chosen),next=(Math.floor(at/size)+step+total)%total;
   chosen=matches[Math.min(next*size+at%size,matches.length-1)].id;
   render(focusSpell);
+  if(!demo)post('page');
 }
 // Only condense unusually wide names that exceed the two-line space.
 function fitNames(grid){
@@ -58,15 +63,21 @@ function fitNames(grid){
 }
 function render(focusSpell=false){
   const {active:set,sets,labels:l,spells}=packet;
+  const first=spells.find(known);
+  if(!first){
+    stage.replaceChildren();
+    stage.hidden=true;
+    return act('close');
+  }
   stage.hidden=false;
   document.documentElement.lang=l.book_language;
-  if(!spells[chosen])chosen=0;
-  if(words.length!==spells.length)study();
+  if(!spell(chosen)||!known(spell(chosen)))chosen=first.id;
+  if(words.size!==spells.length)study();
   findSpells();
   const page=Math.floor(Math.max(0,matches.findIndex(x=>x.id===chosen))/size),pages=Math.ceil(matches.length/size);
   const focus=document.activeElement,typing=focus?.id==='seek',caret=typing?focus.selectionStart:0;
   const held=stage.contains(focus)&&Object.entries(focus.dataset)[0];
-  const s=spells[chosen],hint=s.closed?l.closed_note:l['hint'+chosen],belt=sets[set-1];
+  const s=spell(chosen),hint=s.closed?l.closed_note:l['hint'+chosen],belt=sets[set-1];
   const book=el('#book-template').content.firstElementChild.cloneNode(true);
   const get=selector=>book.querySelector(selector);
   const styles=getComputedStyle(document.documentElement);
@@ -234,17 +245,11 @@ addEventListener('keydown',e=>{
 });
 addEventListener('message',async({data})=>{
   if(data.action==='foley'){window.WizardFoley?.play(data);return}
-  if(data.action==='cue'){
-    const cue=new Audio('../effects/'+String(data.name).replace(/\W/g,'')+'.ogg');
-    cue.volume=Math.min(1,Math.max(0,data.volume||0));
-    cue.play().catch(()=>{});
-    return;
-  }
   if(data.action==='wind'){window.WizardFoley?.wind(data.volume);return}
   if(data.action==='silence'){window.WizardFoley?.stop();return}
   if(data.action==='close'){stage.hidden=true;return}
   if(data.action==='book'){
-    if(data.spells)words=[];
+    if(data.spells||data.shut!==packet?.shut)words=new Map();
     packet={...packet,...data};
     if(!packet.spells||!packet.labels)return;
     await ink;render()

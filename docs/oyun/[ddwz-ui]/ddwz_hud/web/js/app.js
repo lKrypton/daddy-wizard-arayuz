@@ -57,7 +57,7 @@ function save(){
   clearTimeout(saving);
   const text=JSON.stringify(record());
   if(text===said)return;
-  said=text;post('view',record());
+  said=text;post('view',record()).then(kept=>{if(!kept&&said===text)said=''}); // Tried again with the next save.
 }
 onChange(()=>{
   dress();
@@ -85,10 +85,15 @@ function reach(){
 }
 
 // Coming and going. After a long absence the parts arrive one after the other.
-let leaving,away=-1e6,wanted=false;
-const hidden=()=>{if(shown)show({visible:wanted})};
+let leaving,away=-1e6,wanted=false,on;
+function hidden(){
+  if(!shown)return;
+  if(on!==get('visible'))post('visible',{on:on=get('visible')});
+  show({visible:wanted});
+}
 function show({visible}){
   wanted=!!visible;visible=wanted&&(get('visible')||editorOpen());
+  document.getElementById('edge').hidden=!visible;
   if((!stage.hidden&&!leaving)===!!visible)return;
   leaving?.cancel();leaving=null;
   if(!visible){
@@ -119,6 +124,7 @@ function cinema({on}){
   if(slide[0])done(slide[0],gone);else gone();
 }
 
+let belts; // How the two rows stood before F1 put them away.
 const actions={
   init({labels,language}){Object.assign(words,labels);document.documentElement.lang=language||'en'},
   view(message){
@@ -128,8 +134,9 @@ const actions={
   },
   show,
   belt(){
-    const on=get('part_belt')==='off'?'on':'off';
-    put({part_belt:on,part_potions:on},'belt');
+    const now={part_belt:get('part_belt'),part_potions:get('part_potions')};
+    if(now.part_belt!=='off'||now.part_potions!=='off'){belts=now;return put({part_belt:'off',part_potions:'off'},'belt')}
+    put(belts||{part_belt:'on',part_potions:'on'},'belt');
   },
   hints(){put({part_hints:get('part_hints')==='off'?'on':'off'},'hints')},
   panel({open}){

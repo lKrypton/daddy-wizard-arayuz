@@ -3,7 +3,11 @@ const focuses = ['body', 'head', 'chest', 'legs', 'feet']
 let state, words, rows = new Map(), waiting = 0
 
 async function ask(name, data = {}) {
-    waiting++
+    const owner = state
+    const blocking = !['camera', 'photos', 'before', 'ready', 'opened'].includes(name)
+    const saveButton = blocking && $('save')
+    if (blocking) waiting++
+    if (saveButton) saveButton.disabled = true
     try {
         const answer = await fetch(`https://${GetParentResourceName()}/${name}`, { method: 'POST', body: JSON.stringify(data) })
         const result = await answer.json()
@@ -12,7 +16,12 @@ async function ask(name, data = {}) {
     } catch {
         problem(words.failed)
         return {}
-    } finally { waiting-- }
+    } finally {
+        if (blocking && state === owner) {
+            waiting--
+            if (saveButton) saveButton.disabled = waiting > 0
+        }
+    }
 }
 
 function el(tag, text, className) {
@@ -74,8 +83,10 @@ function copyText(text) {
     area.value = text
     document.body.append(area)
     area.select()
-    document.execCommand('copy')
+    const done = document.execCommand('copy')
     area.remove()
+    problem(done ? '' : words.copyFailed)
+    return done
 }
 
 function problem(text) { $('problem').textContent = text || '' }
@@ -311,7 +322,7 @@ function faceCode() {
     const label = el('span', words.faceCopy), copy = button('', async () => {
         const result = await ask('face')
         if (!result.code) return
-        copyText(result.code)
+        if (!copyText(result.code)) return
         label.textContent = words.faceCopied
         setTimeout(() => { label.textContent = words.faceCopy }, 2000)
     }, 'copy')
@@ -348,9 +359,12 @@ function page(next, label) {
 }
 
 async function open(name, label) {
+    const owner = state
+    if (owner.dressing) return
     problem()
     $('search').value = ''
     const result = await ask('page', { name })
+    if (owner !== state || !result.rows) return
     page(result, label)
     const focus = { ink: 'body', clothes: 'body', accessories: 'chest' }[name] || 'head'
     if ($('album').hidden) mark(focus)
@@ -447,11 +461,19 @@ async function act(name) {
 
 async function outfit(data) {
     problem()
+    const owner = state
+    if (owner.dressing) return
+    owner.dressing = true
     const result = await ask('outfit', data)
+    owner.dressing = false
+    if (owner !== state || owner.closed) return
     if (result.lists) {
         state.lists = result.lists
-        wardrobe()
-    } else if (result.rows) status(result)
+        if (state.outfits === true) wardrobe()
+    } else if (result.rows) {
+        if (state.outfits) status(result)
+        else page(result)
+    }
 }
 
 // Leaving and deleting share one short-lived confirmation.
@@ -497,7 +519,7 @@ for (const type of ['click', 'pointerdown', 'focusin', 'input', 'submit', 'wheel
 // The code of an outfit, copied with a click.
 function codeOf(code) {
     const node = illustrate(button(code, () => {
-        copyText(code)
+        if (!copyText(code)) return
         node.lastChild.textContent = words.faceCopied
         setTimeout(() => { node.lastChild.textContent = code }, 1500)
     }, 'code'), 'item-copy')
@@ -621,16 +643,16 @@ function leave() {
 
 async function save() {
     if (waiting) return
+    if (veiled) return unveil() // Nobody pays for something hidden.
     problem()
     if (state.price && state.changed && !confirmed($('save'), words.pay.replace('%s', coins(state.price)))) return
     disarm()
-    $('save').disabled = true
     await ask('finish', { save: true })
-    $('save').disabled = false
 }
 
 function start(data) {
     state = data
+    waiting = 0
     words = data.words
     disarm()
     problem()
@@ -838,7 +860,13 @@ const pad = (() => {
     const stick = value => Math.abs(value || 0) < dead ? 0 : value
     function poll(now) {
         const found = find()
-        if ($('stage').hidden || !found) return void (polling = false)
+        if ($('stage').hidden || !found) {
+            if (held.turn) turn(0)
+            for (const index in keys) if (held[index]) press('keyup', keys[index])
+            for (const key in held) delete held[key]
+            polling = false
+            return
+        }
         for (const index in keys) {
             const down = found.buttons[index]?.pressed === true, key = keys[index]
             if (down && !held[index]) {
@@ -875,7 +903,10 @@ addEventListener('message', event => {
     if (event.data.action === 'loaded') return album.loaded(event.data.data)
     if (event.data.action === 'close') return shut()
     if (event.data.action !== 'open') return
-    try { start(event.data.data) } catch (error) { // A half drawn page must never stay over the game.
+    try {
+        start(event.data.data)
+        ask('opened', { ticket: state.ticket })
+    } catch (error) { // A half drawn page must never stay over the game.
         shut(true)
         ask('finish', { save: false })
         throw error
@@ -885,6 +916,7 @@ addEventListener('message', event => {
 // The screen fades while the camera walks back. now: at once, for a page that could not be drawn.
 let closing = []
 function shut(now) {
+    if (state) state.closed = true
     const stage = $('stage')
     const end = () => {
         closing = []
@@ -1371,19 +1403,27 @@ const album = (() => {
     })
     // Loads all pieces of this kind ahead. A second click stops it.
     $('fill').addEventListener('click', async () => {
-        filling = (await ask('load', { id: current.id })).loading ? { id: current.id } : null
+        const row = current
+        if (!row) return
+        const result = await ask('load', { id: row.id })
+        if (current !== row) return
+        filling = result.loading ? { id: row.id } : null
         progress()
     })
     function progress() {
         const node = $('worn').querySelector('.count')
         $('fill').classList.toggle('on', filling !== null)
-        if (node && filling?.id === current?.id && filling.total) node.textContent = words.loading.replace('%s', filling.done + ' / ' + filling.total)
+        if (node && filling?.total && filling.id === current?.id) node.textContent = words.loading.replace('%s', filling.done + ' / ' + filling.total)
     }
     function loaded(data) {
-        if (!filling) return
+        if (filling?.id !== data.id) return
         filling = data
         progress()
-        if (data.done >= data.total) setTimeout(() => { filling = null; progress() }, 1500)
+        if (data.done >= data.total) setTimeout(() => {
+            if (filling !== data) return
+            filling = null
+            progress()
+        }, 1500)
     }
     $('lock').addEventListener('click', async () => {
         await toggleLock(current.id)

@@ -2,7 +2,7 @@
 const size = [25, 15]
 let spells = null, key = '', shown = false
 let selected = { side: 0 }, count = 1, category = 'all', offsets = [0, 0], query = ''
-let people = null, faces = 0, swapping = false, offer = null, drag = null, menu = null, clearing, pictured = ''
+let people = null, faces = 0, aimed = -1, swapping = false, offer = null, drag = null, menu = null, clearing, pictured = ''
 
 const t = (name, ...args) => args.reduce((text, value) => text.replace(/%[sd]/, () => value), setup.text[name] || name)
 const percent = value => t('percent', Math.floor(value)).replace('%%', '%')
@@ -43,7 +43,7 @@ function rows(side) {
   const slots = []
   for (let slot = 1; slot <= bags[side].slots; slot++) {
     const one = item(side, slot)
-    if (query && !(one && lower(info(one).label).includes(query))) continue
+    if (query && !(one && lower(called(one)).includes(query))) continue
     if (side || category === 'all' || one && info(one).group === category) slots.push(slot)
   }
   return slots
@@ -107,7 +107,7 @@ function grid(side) {
   return `<div class="pockets" data-key="pockets">${slots.map(slot => {
     const one = item(side, slot), active = one && selected.side === side && selected.slot === slot
     const fit = !side && setup.fitted[slot]
-    const title = one ? `${info(one).label} ${one.left ? `${one.left}/${one.whole}` : `× ${fmt(one.count)}`}` : fit ? t('slot_' + fit) : t('empty')
+    const title = one ? `${called(one)} ${one.left ? `${one.left}/${one.whole}` : `× ${fmt(one.count)}`}` : fit ? t('slot_' + fit) : t('empty')
     const moving = drag && drag.ghost && drag.side === side && drag.slot === slot
     return `<button data-key="${side}:${slot}" data-slot="${slot}" class="pocket${active ? ' active' : ''}${one ? '' : ' vacant'}${moving ? ' moving' : ''}${one && shut(one) ? ' shut' : ''}"${one ? ` data-rarity="${info(one).rarity}"` : ''} aria-label="${esc(title)}">
       ${active ? arc() : ''}${one ? image(one) : ''}${corner(side, slot, one)}
@@ -117,6 +117,7 @@ function grid(side) {
 }
 
 const shut = one => limits[one.name]
+const tied = one => Boolean(info(one).keep || one.bound) // Never leaves this student.
 const rare = one => {
   const rank = info(one).rarity
   return rank && rank !== 'common' ? `<em style="font-style:normal;color:${esc(setup.rarities[rank])}">${t('rarity_' + rank)}</em>` : ''
@@ -170,7 +171,7 @@ function portion(one) {
 function receivers() {
   const near = people.slice(faces, faces + 4)
   return `<div class="people${near.length > 2 ? ' many' : ''}" data-key="people"><small>${t(swapping ? 'trade' : 'give')} &nbsp; · &nbsp; ×${count}${people.length > 4 ? ` &nbsp; · &nbsp; ${faces + 1}–${faces + near.length} / ${people.length}` : ''}</small>
-    ${near.map((one, index) => `<button data-person="${index}">${k(index + 1)}${esc(one.label)} <span>${t('metres', fmt(one.distance.toFixed(1)))}</span></button>`).join('')}
+    ${near.map((one, index) => `<button data-person="${index}"${index === aimed ? ' class="landing"' : ''}>${k(index + 1)}${esc(one.label)} <span>${t('metres', fmt(one.distance.toFixed(1)))}</span></button>`).join('')}
     <button data-command="trade">${k('T')}${t(swapping ? 'give' : 'trade')}</button>
     <button data-command="close">${k('Esc')}${t('cancel')}</button></div>`
 }
@@ -181,12 +182,12 @@ function actions(one) {
   const line = (command, letter, text) => `<button data-command="${command}">${k(letter)}${t(text)}</button>`
   return portion(one) + `<div class="commands" data-key="commands">
     ${name ? line('primary', 'F', name) : ''}
-    ${selected.side || info(one).keep ? '' : line('give', 'G', 'give') + line('transfer', 'X', drops() ? 'drop' : 'store')}
+    ${selected.side || tied(one) ? '' : line('give', 'G', 'give')}${selected.side || info(one).keep || one.bound && drops() ? '' : line('transfer', 'X', drops() ? 'drop' : 'store')}
   </div>`
 }
 
 function card(one, kind, text, below) {
-  const name = info(one).label, tint = info(one).rarity && info(one).rarity !== 'common' ? setup.rarities[info(one).rarity] : '#d6b37a'
+  const name = called(one), tint = info(one).rarity && info(one).rarity !== 'common' ? setup.rarities[info(one).rarity] : '#d6b37a'
   return `<article class="focus-item" data-key="focus">
     <div class="exhibit">${art('fern', tint, 600, 650)}${art('fern', '#b6ccab', 600, 650)}${image(one)}</div>
     <small>${kind} &nbsp; · &nbsp; ×${fmt(one.count)}</small>
@@ -198,8 +199,8 @@ function card(one, kind, text, below) {
 // The other student's item stays in the middle until this one answers.
 function question() {
   const mine = offer.ask === 'invite' ? selected.side === 0 && current() : offer.give
-  const usable = mine && !info(mine).keep
-  const text = usable ? `${t('you_give')}: ${info(mine).label} × ${offer.ask === 'invite' ? count : mine.count}` : t('pick')
+  const usable = mine && !tied(mine)
+  const text = usable ? `${t('you_give')}: ${called(mine)} × ${offer.ask === 'invite' ? count : mine.count}` : t('pick')
   return `<i class="clock" data-key="${esc(offer.id + offer.ask)}"></i>` + card(offer.get, esc(t('trade_with', offer.from)), [facts(offer.get), text].filter(Boolean).join(' · '),
     `${offer.ask === 'invite' && usable ? portion(mine) : ''}<div class="commands" data-key="commands">
       <button data-command="primary" ${usable ? '' : 'disabled'}>${k('F')}${t(primary())}</button>
@@ -322,7 +323,9 @@ function move(side, slot, toSide, toSlot, amount, from) {
   const start = from || home && spot(home), end = swap && target && spot(target)
   if (side === toSide && toSlot && whole === one.count && selected.side === side && selected.slot === slot) selected.slot = toSlot
   if (!push('move', { from: bags[side].id, fromSlot: slot, to: bags[toSide].id, toSlot, count: whole })) return
-  play(one, side && !toSide && !from ? 'pick' : 'put', there && !swap ? 1.12 : 1)
+  const worn = place => side === 0 && toSide === 0 && Boolean(setup.fitted[place])
+  const cue = worn(toSlot) ? 'equip' : worn(slot) ? 'unequip' : whole < one.count && !there ? 'split' : undefined
+  play(one, side && !toSide && !from ? 'pick' : 'put', there && !swap ? 1.12 : 1, cue)
   arrive(one, start, toSide, queue[queue.length - 1].place)
   if (swap && end) fly(there, end, pictureAt(side, slot))
 }
@@ -336,9 +339,9 @@ function arrive(one, start, side, slot) {
 
 function drop(slot, amount, from) {
   const one = item(0, slot), home = pictureAt(0, slot), start = from || home && spot(home)
-  if (info(one).keep) return refuse('denied', home, from, one, home)
+  if (tied(one)) return refuse('bound', home, from, one, home)
   if (!push('drop', { slot, count: amount })) return
-  play(one, 'put', 0.92)
+  play(one, 'put', 0.92, 'drop')
   arrive(one, start, 1, queue[queue.length - 1].place)
 }
 
@@ -356,14 +359,18 @@ const vacant = () => {
   for (let free = 6; free <= setup.pack; free++) if (!item(0, free)) return free
 }
 
+// A full pack still has the belt, and an equal stack takes the rest.
 function undress(slot) {
-  const free = vacant()
+  const one = item(0, slot), alike = Object.values(bags[0].items).find(row => row.slot > 5 && !setup.fitted[row.slot] && row.slot !== slot
+    && stacks(row, one) && row.count + one.count <= (info(one).max || Infinity))
+  const free = alike ? alike.slot : vacant() || setup.fitted[slot] && [1, 2, 3, 4, 5].find(place => !item(0, place))
   if (free) move(0, slot, 0, free, item(0, slot).count)
   else refuse('full', pocketAt(0, slot))
 }
 
 function split(slot) {
-  const free = vacant()
+  if (item(0, slot).count < 2) return
+  const free = vacant() || [1, 2, 3, 4, 5].find(place => !item(0, place))
   if (free) move(0, slot, 0, free, Math.floor(item(0, slot).count / 2))
   else refuse('full', pocketAt(0, slot))
 }
@@ -402,7 +409,7 @@ const primaries = {
   close: () => post('open'),
   wear: one => dress(one.slot),
   unwear: one => undress(one.slot),
-  offer: one => { if (one && !selected.side && !info(one).keep) answer({ slot: one.slot, count }) },
+  offer: one => { if (one && !selected.side && !tied(one)) answer({ slot: one.slot, count }) },
   accept: () => answer({ yes: true }),
 }
 
@@ -412,6 +419,7 @@ async function choose() {
   if (!near.list || !near.list.length) return refuse('nobody', view.querySelector('.commands'))
   people = near.list
   faces = 0
+  aimed = -1
   swapping = false
   render()
 }
@@ -422,13 +430,20 @@ function hand(person) {
   if (swapping) Object.assign(data, { wantedSlot: 1, wantedCount: 1 })
   people = null
   const one = current()
-  if (push('give', data)) swapping ? notify(t('trade_wait')) : play(one, 'put')
+  if (push('give', data)) swapping ? notify(t('trade_wait')) : play(one, 'put', 1, 'gift')
   render()
 }
 
 function crowd(step) {
   const next = faces + 4 * step
-  if (next >= 0 && next < people.length) faces = next
+  if (next >= 0 && next < people.length) { faces = next; aimed = -1 }
+  render()
+}
+
+// Arrows walk through the shown students, so a gamepad can choose one as well.
+function aim(step) {
+  const shown = Math.min(4, people.length - faces)
+  aimed = aimed < 0 ? step > 0 ? 0 : shown - 1 : (aimed + step + shown) % shown
   render()
 }
 
@@ -447,9 +462,10 @@ const commands = {
   trade: () => { if (people) { swapping = !swapping; render() } },
   primary() {
     const one = current(), name = offer ? primary() : one && primary(one)
-    if (name && !people) primaries[name](one)
+    if (people) return aimed >= 0 && hand(people[faces + aimed])
+    if (name) primaries[name](one)
   },
-  give() { if (!offer && !people && !selected.side && current() && !info(current()).keep) choose() },
+  give() { if (!offer && !people && !selected.side && current() && !tied(current())) choose() },
   transfer() { if (!offer && !people && !selected.side && current()) transfer(0, selected.slot, count) },
   drop() { if (!selected.side && current()) drop(selected.slot, count) },
   split() { split(selected.slot) },
@@ -476,14 +492,12 @@ function openMenu(side, slot, x, y) {
   hideTip()
   select(side, slot)
   settle()
-  const whole = one.count > 1 ? ` <span>×${fmt(one.count)}</span>` : '', bound = info(one).keep, lines = []
+  const whole = one.count > 1 ? ` <span>×${fmt(one.count)}</span>` : '', lines = []
   const line = (command, letter, text, extra = '') => lines.push(`<button data-command="${command}">${letter ? k(letter) : '<i></i>'}${t(text)}${extra}</button>`)
   if (primary(one)) line('primary', 'F', primary(one), side ? whole : '')
-  if (!side && !bound) {
-    line('give', 'G', 'give', whole)
-    if (other() && !drops()) line('transfer', 'X', 'store', whole)
-    line('drop', drops() ? 'X' : '', 'drop', whole)
-  }
+  if (!side && !tied(one)) line('give', 'G', 'give', whole)
+  if (!side && !info(one).keep && other() && !drops()) line('transfer', 'X', 'store', whole)
+  if (!side && !tied(one)) line('drop', drops() ? 'X' : '', 'drop', whole)
   if (!side && one.count > 1) line('split', '', 'split')
   if (!side && giftable(one)) line('wrap', '', 'wrap', whole)
   if (!side && info(one).single && !info(one).mystery) line('write', '', 'sign')
@@ -522,7 +536,7 @@ function showTip(pocket) {
   const def = info(one), at = spot(pocket)
   tip = document.createElement('div')
   tip.className = 'tip'
-  tip.innerHTML = `<b>${esc(def.label)}</b><small>${rare(one) ? rare(one) + ' · ' : ''}${t('group_' + def.group)} · ${kilos(mass(one))} · ×${fmt(one.count)}</small>
+  tip.innerHTML = `<b>${esc(called(one))}</b><small>${rare(one) ? rare(one) + ' · ' : ''}${t('group_' + def.group)} · ${kilos(mass(one))} · ×${fmt(one.count)}</small>
     ${def.description ? `<p>${esc(def.description)}</p>` : ''}${facts(one) ? `<p class="dim">${esc(facts(one))}</p>` : ''}
     ${demands(one) ? `<p class="dim">${demands(one)}</p>` : ''}
     ${one.serial && setup.showSerial ? `<p class="dim">${t('fact_serial')} ${esc(one.serial)}</p>` : ''}`
@@ -556,7 +570,7 @@ function clicked(event) {
   if (!one) return
   if (!offer && !people) {
     if (event.shiftKey) return quick(side, slot)
-    if (event.ctrlKey) return transfer(side, slot, Math.ceil(one.count / 2))
+    if (event.ctrlKey) return side || !drops() ? transfer(side, slot, Math.ceil(one.count / 2)) : split(slot)
     if (event.altKey || event.detail === 2 && slot === selected.slot && side === selected.side) {
       if (event.altKey) select(side, slot)
       return commands.primary()
@@ -656,7 +670,7 @@ function hover() {
     node.classList.toggle('refused', Boolean(bad))
   }
   drag.ghost.classList.toggle('bad', Boolean(bad))
-  const text = `${info(drag.one).label} × ${fmt(chosen)}`
+  const text = `${called(drag.one)} × ${fmt(chosen)}`
   if (drag.text !== text) drag.ghost.querySelector('span').textContent = drag.text = text
   // Resting on an arrow turns the page.
   const arrow = node && node.dataset.turn && !node.disabled ? node : null
@@ -748,13 +762,14 @@ function press(code) {
   if (menu && code !== 'Escape') closeMenu()
   if (letters[code]) return commands[letters[code]]()
   const digit = /^(?:Digit|Numpad)([1-5])$/.exec(code), one = current()
-  if (digit && people) return hand(people[faces + Number(digit[1]) - 1])
+  if (digit && people) return Number(digit[1]) < 5 && hand(people[faces + Number(digit[1]) - 1])
   if (digit) {
     const slot = one && !selected.side && !offer && beltSlot(code, one)
     return slot && move(0, selected.slot, 0, slot, one.count)
   }
   if (code === 'PageUp' || code === 'PageDown') return people ? crowd(code === 'PageUp' ? -1 : 1) : turn(selected.side, code === 'PageUp' ? -1 : 1)
-  if (!steps[code] || people) return
+  if (steps[code] && people) return aim(Math.sign(steps[code]))
+  if (!steps[code]) return
   const slots = page(selected.side).filter(slot => item(selected.side, slot))
   if (!slots.length) return
   const step = slots.length <= 5 ? Math.sign(steps[code]) : steps[code]
@@ -874,7 +889,7 @@ const on = {
   sound(data) { play(data, data.act) },
   sign(data) { if (shown) push('sign', data) },
   gained(data) {
-    if (data.count > 0) play(data, 'pick')
+    if (data.count > 0) play(data, 'pick', 1, ['epic', 'legendary', 'unique'].includes(info(data).rarity) ? 'rare' : undefined)
     const box = document.createElement('div'), name = t(data.count > 0 ? 'note_added' : 'note_removed')
     box.innerHTML = `<p>${esc(name)} ${Math.abs(data.count)}x</p>${image(data)}<p>${esc(info(data).label)}</p>`
     $('gained').prepend(box)

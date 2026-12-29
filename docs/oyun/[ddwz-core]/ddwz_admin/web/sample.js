@@ -10,6 +10,8 @@ const sampleShops = ['apothecary','owlery','alchemist','bookshop','tailor','stat
   return {id,live:i===3?null:live,version:i%4,origin:['edited','file','added','removed'][i%4],...(i===0?{draftVersion:4,draft:{action:'set',value:{...live,label:T('Şifa ve iksir','Remedies and potions')}}}:i===2?{draftVersion:2,draft:{action:'remove'}}:{})};
 });
 const setting = (key,def,value,extra={})=>({key,def,value,default:value,version:1,...extra});
+const spellNames=['Lumos','Accio','Protego','Expelliarmus','Crucio','Imperio','Reducto','Descendo'];
+const sampleSpells=Array.from({length:120},(_,i)=>({id:String(i),version:0,origin:'file',live:{enabled:i%8!==4&&i%8!==5,why:i%8===4||i%8===5?T('yasak lanet','forbidden curse'):undefined}}));
 const sampleCatalog = [
   {resource:'ddwz_chat',settings:[
     setting('range',{type:'number',min:1,max:100,step:1,unit:'m',group:'hearing',order:1},25,{default:20,changed:true}),
@@ -27,7 +29,7 @@ const sampleCatalog = [
   }}}]},
   ...['lessons','inventory','school','duels','portals','library','houses','rewards','spells','staff','events'].map((name,i)=>({resource:'ddwz_'+name,settings:[
     setting('open',{type:'boolean'},true),setting('limit',{type:'integer',min:1,max:250,restart:true},20+i),setting('coords',{type:'vector3'},{x:30,y:24,z:108})
-  ]}))
+  ],...(name==='spells'&&{content:[{kind:'spells',fixed:true,integer:true,rows:sampleSpells.length,drafts:0,def:{fields:{enabled:{type:'boolean'},why:{type:'text',max:200,optional:true}}}}]})}))
 ];
 const demoLabels={
   'setting_group.hearing':T('Sohbet','Chat'),'setting_group.format':T('Görünüm ve metin','Appearance and text'),
@@ -36,7 +38,7 @@ const demoLabels={
   'setting.greeting.label':T('Karşılama iletisi','Welcome message'),'setting.words.label':T('Sözcükler','Words'),'setting.tasks.label':T('Görevler','Tasks'),
   'setting.tasks.kind.label':T('Adım türü','Step type'),'setting.tasks.spell':T('Büyü yaptır','Cast spell'),'setting.tasks.answer':T('Cevapla','Answer'),
   'setting.tasks.count.label':T('Tekrar','Repeat'),'setting.tasks.items.label':T('Eşyalar','Items'),'setting.open.label':T('Etkin','Enabled'),'setting.coords.label':T('Konum','Location'),
-  'content.shops.label':T('Dükkânlar','Shops'),'content.shops.label.label':T('Dükkân adı','Shop name'),'content.shops.coords.label':T('Konum','Location'),
+  'content.spells.label':T('Büyüler','Spells'),'content.shops.label':T('Dükkânlar','Shops'),'content.shops.label.label':T('Dükkân adı','Shop name'),'content.shops.coords.label':T('Konum','Location'),
   'content.shops.open.label':T('Satış durumu','Shop status'),'content.shops.items.label':T('Satılan eşyalar','Stock'),'content.shops.items.item.label':T('Eşya kodu','Item code'),
   'content.shops.items.price.label':T('Fiyat','Price'),'content.shops.hours.label':T('Çalışma saatleri','Opening hours')
 };
@@ -57,10 +59,11 @@ const sampleCore = {
     row.draft = {action:change.reset?'reset':change.remove?'remove':'set',value:change.value};
     return 1;
   },
-  DiscardDraft(resource,kind,id) {
-    const row = sampleShops.find(r=>r.id===id);
-    delete row.draft;
-    delete row.draftVersion;
+  DiscardDraft(resource,kind,ids) {
+    for (const row of sampleShops) if (ids.includes(row.id)) {
+      delete row.draft;
+      delete row.draftVersion;
+    }
     return 1;
   },
   PublishContent(resource,kind,ids) {
@@ -68,11 +71,15 @@ const sampleCore = {
       const row = sampleShops.find(r=>r.id===id);
       if (row.draft.action==='set') row.live=row.draft.value;
       if (row.draft.action==='remove') row.live=null;
-      sampleCore.DiscardDraft(resource,kind,id);
+      sampleCore.DiscardDraft(resource,kind,[id]);
     }
     return 1;
   },
-  GetCatalog:()=>sampleCatalog,GetContent:()=>sampleShops,GetPermissionNodes:()=>['settings.chat','content.shops.shops'],
+  PatchContent(resource,kind,ids,fields) {
+    for (const row of sampleSpells) if (ids.includes(row.id)) row.live={enabled:fields.enabled,why:fields.why||undefined};
+    return 1;
+  },
+  GetCatalog:()=>sampleCatalog,GetContent:(resource,kind)=>kind==='spells'?sampleSpells:sampleShops,GetPermissionNodes:()=>['settings.chat','content.shops.shops'],
   GetSettingHistory:()=>Array.from({length:12},(_,i)=>({version:27-i,name:names[i],at:1798459200-i*38754,reason:i%2?T('Dükkân saatleri','Shop hours'):T('Ders sırasında sohbet mesafesi','Chat range during class'),changes:[i%2?
     {resource:'ddwz_shops',scope:'shops',item:'owlery',state:'draft',old:{open:8},new:{open:9}}:
     {resource:'ddwz_chat',scope:'',item:'range',state:'live',oldState:'set',old:20+i,newState:'set',new:25+i}]})),
@@ -204,7 +211,7 @@ window.sample=(name,data)=>{
   const answers={
     ...logFixtures,
     desk:()=>sampleDesk,players:()=>({items:samplePlayers.filter(p=>(p.src+' '+p.name+' '+L('house_'+p.house)).toLowerCase().includes(data.text.toLowerCase())),page:1,pages:1,key:'k'}),
-    detail:person,refresh:person,settings:()=> (sampleCore[data.method]||(()=>1))(...JSON.parse(data.body)),words:()=>demoLabels,
+    detail:person,refresh:person,settings:()=> (sampleCore[data.method]||(()=>1))(...JSON.parse(data.body)),words:()=>demoLabels,names:()=>Object.fromEntries(sampleSpells.map((row,i)=>[row.id,spellNames[i%spellNames.length]])),
     act:()=>{if(data.action==='shift') sampleDesk.duty=!sampleDesk.duty;
       return data.action==='inspect_bag'?{rows:[{slot:1,label:T('Şişe','Bottle'),count:3}]}:data.action==='balance'?{balance:1250}:true;},
     reports:()=>({items:tickets}),case:()=>({...ticket(),canReply:true,replies:ticket().replies||[{body:T('Kuzey kapısındayım, merdivenlerin yanında.','I am at the north door, near the stairs.')}],key:'k'}),

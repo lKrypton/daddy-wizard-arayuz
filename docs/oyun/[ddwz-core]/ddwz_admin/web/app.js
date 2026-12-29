@@ -94,9 +94,10 @@ function clip(text) {
 }
 const core = (method, ...args) => ask('settings', {method, body: JSON.stringify(args)});
 const place = async (kind, size) => {
-  if (!await ask('place', {kind, size})) return;
+  const answer = new Promise(done => waiting = done); // The place can be there before the reply to the request.
   $('desk').hidden = true;
-  return new Promise(done => waiting = done);
+  if (!await ask('place', {kind, size})) messages.placed();
+  return answer;
 };
 
 // All marks are local SVG symbols. Keep labels as text nodes.
@@ -232,7 +233,12 @@ function actions(groups, data, src, again) {
   const box = make('div', 'action-area'), bands = make('div', 'actions'), slot = make('div', 'slot');
   async function run(action, args) {
     const value = await ask('act', {key: data.key, action, args, src});
-    if (!box.isConnected || value == null) return;
+    if (!box.isConnected) return;
+    if (value == null) { // The key is used up. The typed form stays and gets a fresh one.
+      const fresh = await ask(src ? 'refresh' : 'desk', src ? {src} : {}, () => true);
+      if (fresh) data.key = fresh.key;
+      return;
+    }
     notice(L(action) + ' · ' + L(value.partial ? 'outcome_partial' : 'outcome_done'));
     again(value === true ? null : result(action, value));
   }
@@ -383,8 +389,8 @@ const pages = {
     show(roster);
   },
 
-  async reports() {
-    const data = await ask('reports', {cursor: 0});
+  async reports(_, after = 0) {
+    const data = await ask('reports', {cursor: after});
     if (!data) return;
     const list = make('div', 'rows');
     for (const row of data.items) {
@@ -394,6 +400,7 @@ const pages = {
       list.append(node);
     }
     if (!data.items.length) list.append(emptyPage());
+    if (data.more) list.append(button(L('more_rows'), () => pages.reports(null, data.cursor)));
     show(pane('list reports', heading(L('reports')), list));
   },
 
@@ -458,7 +465,11 @@ async function openCase(number) {
   if (!data) return;
   const send = async (action, text) => {
     const done = await ask('caseAction', {key: data.key, number, action, text});
-    if (!done) return;
+    if (!done) {
+      const fresh = await ask('case', {number}, () => true);
+      if (fresh) data.key = fresh.key;
+      return;
+    }
     if (action === 'close') return pages.reports();
     openCase(number);
   };
@@ -627,7 +638,7 @@ function settingRows(entry, wanted) {
   }
   if (!find && !onlyChanged) for (const kind of entry.content || []) {
     const title = named[resource]['content.' + kind.kind + '.label'] || kind.kind;
-    nodes.push(guard(button(title + ' ' + kind.rows + (kind.drafts ? ' · ' + L('drafts') + ' ' + kind.drafts : ''), () => content(resource, kind))));
+    nodes.push(guard(button(title + ' ' + kind.rows + (kind.drafts ? ' · ' + L('drafts') + ' ' + kind.drafts : ''), () => kind.def.fields?.enabled && kind.def.fields.why ? switches(resource, kind) : content(resource, kind))));
   }
   return nodes;
 }
@@ -645,6 +656,61 @@ async function saveWhileLocked(control, run) {
     control.disabled = false;
     saving = false;
   }
+}
+
+// Lists whose rows open and close: find rows, mark one or many, switch them all at once. The change is live.
+async function switches(resource, kind) {
+  const [rows, names] = await Promise.all([core('GetContent', resource, kind.kind), ask('names', {resource})]);
+  if (!rows) return;
+  const root = 'content.' + kind.kind, title = named[resource][root + '.label'] || kind.kind;
+  const marked = new Set(), reason = make('input'), find = make('input'), count = make('p');
+  Object.assign(reason, {placeholder: L('reason'), maxLength: 200});
+  Object.assign(find, {placeholder: L('switch_find'), maxLength: 48});
+  const columns = [
+    {key: 'mark', label: '●', format: (_, row) => marked.has(row.id) ? '●' : ''},
+    {key: 'number', label: L('id')}, {key: 'name', label: L('switch_name')},
+    {key: 'open', label: L('switch_state'), format: open => L(open ? 'switch_open' : 'switch_closed')},
+    {key: 'why', label: L('switch_why')}
+  ];
+  const lines = rows.filter(row => row.live).map(row => ({id: row.id, number: Number(row.id), mark: 0,
+    name: row.live.name || names?.[row.id] || row.id, open: row.live.enabled, why: row.live.why || ''}));
+  const table = DDWZWidgets.table({id: 'id', words: words(), columns, rows: lines}, row => {
+    if (!marked.delete(row.id)) marked.add(row.id);
+    draw();
+  });
+  // The same search as the table, so "mark all" takes exactly the rows on the list.
+  const found = () => {
+    const text = find.value.toLocaleLowerCase().trim();
+    return lines.filter(row => columns.some(column => String(column.format ? column.format(row[column.key], row) : row[column.key] ?? '').toLocaleLowerCase().includes(text)));
+  };
+  function draw() {
+    table.set(lines);
+    count.textContent = L('switch_marked').replace('%s', marked.size);
+    openAll.disabled = closeAll.disabled = none.disabled = !marked.size;
+  }
+  find.addEventListener('input', () => table.filter(find.value));
+  const change = async (control, open) => {
+    if (!requireReason(reason)) return;
+    const why = reason.value.trim();
+    await saveWhileLocked(control, async () => {
+      if (await core('PatchContent', resource, kind.kind, [...marked], {enabled: open, why: !open && why}, why)) {
+        await switches(resource, kind);
+        notice(L('saved'));
+      }
+    });
+  };
+  const all = button(L('switch_all'), () => { for (const row of found()) marked.add(row.id); draw(); });
+  const none = button(L('switch_none'), () => { marked.clear(); draw(); });
+  const openAll = button(L('switch_do_open'), () => change(openAll, true));
+  const closeAll = button(L('switch_do_close'), () => change(closeAll, false));
+  closeAll.classList.add('caution');
+  closeAll.prepend(ink('alert'));
+  const busy = () => marked.size > 0;
+  show(pane('list contents switches', guard(button(L('back'), drawSettings), busy), heading(title), seek(find), table.node),
+    pane('editor manuscript', make('p', '', L('switch_help')), count, all, none, reason, openAll, closeAll,
+      guard(button(L('switch_values'), () => content(resource, kind)), busy),
+      guard(button(L('versions'), () => history({resource, scope: kind.kind})), busy)));
+  draw();
 }
 
 async function content(resource, kind, selected) {
@@ -720,7 +786,7 @@ async function content(resource, kind, selected) {
     side.replaceChildren(heading(row.id), editor, status, reason, save);
     if (row.draftVersion) {
       publish.classList.add('commit');
-      const discard = button(L('discard'), () => act(discard, 'DiscardDraft', row.id));
+      const discard = button(L('discard'), () => act(discard, 'DiscardDraft', [row.id]));
       discard.classList.add('caution');
       discard.prepend(ink('alert'));
       side.append(publish, guard(discard, dirty));
@@ -1345,6 +1411,7 @@ function openLogs() {
 async function start(first) {
   desk = await ask('desk') || {};
   const items = desk.duty ? ['players', desk.reports && 'reports', 'world', desk.history && 'ledger', desk.bans && 'bans', 'settings', desk.logs === true && 'logs'].filter(Boolean) : [];
+  if (section === 'settings' && (!desk.duty || first?.key)) ask('settingsOff');
   if (logSession && (!items.includes('logs') || first?.key)) stopLogs();
   if (section === 'logs' && (!items.includes('logs') || first?.key)) section = 'players';
   const shift = button(L(desk.duty ? 'off_shift' : 'shift'), async () => {
@@ -1361,6 +1428,7 @@ async function start(first) {
   $('nav').replaceChildren(...items.map(id => {
     const node = button(L(id), () => {
       if (saving || !leave(node)) return;
+      if (section === 'settings' && id !== 'settings') ask('settingsOff');
       stopLogs();
       ++playerRequest;
       clearEdits();

@@ -3,7 +3,7 @@
 const hand=document.getElementById('hand');
 const white='#f4f5f7',gold='#efc889',mouse={100:'left',101:'right',102:'middle',MOUSE_LEFT:'left',MOUSE_RIGHT:'right'};
 const find=name=>hand.querySelector(name);
-let state={},drawnSigil='',cooled;
+let state={},drawnSigil='',cooled,shieldTimer,manaTimer,wheelTimer;
 
 function put(box,sigil){
   box.replaceChildren(drawing('sig'+sigil,white),drawing('sig'+sigil,gold));
@@ -21,22 +21,28 @@ function sweep(circle,left,full){
   if(left>0){circle.style.transition=`stroke-dashoffset ${left}ms linear`;circle.style.strokeDashoffset=100}
 }
 function chosen(){
-  const {pick,shield,mana=0,keys={},words={}}=state,box=find('.picked');
+  const {pick,shield,keys={},words={}}=state,box=find('.picked');
+  clearTimeout(cooled);
+  clearTimeout(shieldTimer);
+  clearTimeout(manaTimer);
   box.hidden=!state.on||!pick;
   if(box.hidden)return;
   if(drawnSigil!==String(pick.sigil)){put(find('.picked .sign'),pick.sigil);drawnSigil=String(pick.sigil)}
   find('.picked h3').textContent=pick.name;
   find('.picked .cost').textContent=pick.cost>0?pick.cost+' '+words.mana:'';
-  box.classList.toggle('dry',pick.cost>mana);
+  box.classList.toggle('dry',pick.dryMs>0);
+  if(pick.dryMs>0)manaTimer=setTimeout(()=>box.classList.remove('dry'),pick.dryMs);
   box.classList.toggle('cool',pick.left>0);
   sweep(find('.picked circle'),pick.left,pick.cd);
-  clearTimeout(cooled);
   if(pick.left>0)cooled=setTimeout(()=>box.classList.remove('cool'),pick.left);
   const row=find('.picked .keys');
   row.replaceChildren(...['cast','aim','wheel','shield'].map(name=>{
     const item=document.createElement('span');
     item.append(key(keys[name]||''),words[name]||'');
-    item.classList.toggle('rest',name==='shield'&&!!shield&&shield.left>0);
+    if(name==='shield'&&shield&&shield.left>0){
+      item.classList.add('rest');
+      shieldTimer=setTimeout(()=>item.classList.remove('rest'),shield.left);
+    }
     return item;
   }));
 }
@@ -62,10 +68,14 @@ function facts({cost,cd,left}){
 }
 function point(at){
   if(!state.rows)return;
+  state.at=at;
+  const age=performance.now()-state.opened;
   hand.querySelectorAll('.wheel .spell').forEach(x=>{
-    const on=+x.dataset.at===at;
+    const row=state.rows[+x.dataset.at],on=row.place===at;
     x.classList.toggle('on',on);
-    x.lastChild.textContent=on?facts(state.rows[at]):'';
+    x.classList.toggle('cool',row.left>age);
+    x.classList.toggle('dry',row.dryMs>age);
+    x.lastChild.textContent=on?facts({...row,left:row.left-age}):'';
   });
   find('.wheel .needle').style.transform=`rotate(${(at-1)*45}deg)`;
   find('.wheel .needle').style.opacity=at?1:0;
@@ -74,8 +84,10 @@ function wheel({open,rows,at}){
   const box=find('.wheel');
   box.hidden=!open;
   find('.picked').classList.toggle('away',!!open);
-  if(!open)return;
+  clearInterval(wheelTimer);
+  if(!open){state.rows=null;return}
   state.rows=rows;
+  state.opened=performance.now();
   const ring=find('.wheel .ring');
   ring.replaceChildren(...rows.map(row=>{
     const item=document.createElement('div'),sign=document.createElement('div'),name=document.createElement('span'),line=document.createElement('p');
@@ -85,15 +97,14 @@ function wheel({open,rows,at}){
       item.style.left=50+38*Math.sin(a)+'%';item.style.top=50-38*Math.cos(a)+'%';
     }
     sign.className='sign';name.textContent=row.name;
-    item.classList.toggle('cool',row.left>0);
-    item.classList.toggle('dry',row.cost>state.mana);
     item.append(sign,name,line);put(sign,row.sigil);
     return item;
   }));
   point(at);
+  wheelTimer=setInterval(()=>point(state.at),100);
 }
 const calls={
-  wand(data){const rows=state.rows;state={...data,rows};chosen()},
+  wand(data){const {rows,opened,at}=state;state={...data,rows,opened,at};chosen()},
   cross,charge:grow,wheel,point:data=>point(data.at)
 };
 addEventListener('message',({data})=>{if(calls[data.action])ink.then(()=>calls[data.action](data))});

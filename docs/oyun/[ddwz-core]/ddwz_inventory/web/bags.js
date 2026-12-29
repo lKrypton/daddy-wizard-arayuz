@@ -6,6 +6,7 @@ let limits = {} // Items this student cannot use: name to the conditions that ar
 
 const info = one => setup.items[one.name] || { label: one.name, group: 'other', weight: 0 }
 // An opened meal weighs what is left of it.
+const called = one => one.title || info(one).label // A key may carry the name of its house.
 const unit = one => one.left < one.whole ? Math.ceil(info(one).weight * one.left / one.whole) : info(one).weight
 const mass = (one, count = one.count) => unit(one) * count + (one.contents || 0)
 const item = (side, slot) => bags[side] && bags[side].items[slot]
@@ -13,10 +14,17 @@ const list = side => Object.values(bags[side].items)
 const ground = () => ({ id: '', title: '', slots: setup.floor.slots, weight: 0, maxWeight: setup.floor.weight, items: {}, ground: true })
 const read = bag => ({ ...bag, items: Object.fromEntries(bag.rows.map(row => [row.slot, row])) })
 
-const traits = ['name', 'quality', 'durability', 'serial', 'contents', 'container', 'sign', 'bound', 'left']
+const traits = ['name', 'quality', 'durability', 'serial', 'contents', 'container', 'sign', 'title', 'bound', 'left']
 const same = (a, b) => Boolean(a && b) && traits.every(key => a[key] === b[key])
 const stacks = (a, b) => same(a, b) && !info(a).single && !a.left // Every opened meal lies alone.
+const token = one => `${one.name}|${one.serial || ''}` // Names the thing an intent was meant for.
 const kindOf = (bag, slot) => bag === bags[0] ? setup.fitted[slot] : undefined
+
+// How much of the weight in `inner` already counts in the bag that carries it.
+function share(outer, inner) {
+  const carrier = inner.id.startsWith('item:') && Object.values(outer.items).find(row => row.container === inner.id)
+  return carrier ? (100 - (info(carrier).light || 0)) / 100 : 0
+}
 
 // The same rules as the server, in the same order. Only used to draw early.
 
@@ -55,9 +63,12 @@ const guesses = {
     if (!one || one.count < data.count) return
     const slot = data.toSlot || room(bags.indexOf(to), { ...one, count: data.count })
     if (!slot) return
-    const there = to.items[slot]
-    if (there && !stacks(there, one)) {
-      if (data.count !== one.count) return
+    const there = to.items[slot], swap = there && !stacks(there, one)
+    if (swap && data.count !== one.count) return
+    const moved = mass(one, data.count) - (swap ? mass(there) : 0)
+    to.weight -= Math.ceil(moved * share(to, from))
+    from.weight += Math.ceil(moved * share(from, to))
+    if (swap) {
       const back = lift(to, slot, there.count)
       lay(to, slot, lift(from, data.fromSlot, data.count))
       lay(from, data.fromSlot, back)
@@ -107,7 +118,8 @@ function refusal(side, slot, toSide, toSlot, count) {
   if (strange(one, to) || swap && strange(there, from)) return 'unfit'
   const locked = row => row && (info(row).keep || row.container && (row.container === bags[1].id || bags[1].id.startsWith('item:')))
   if (locked(one) || swap && locked(there)) return 'denied'
-  const after = to.weight + mass(one, count) - (swap ? mass(there) : 0)
+  const moved = mass(one, count) - (swap ? mass(there) : 0)
+  const after = to.weight + moved - Math.ceil(moved * share(to, from))
   if (after > Math.max(to.maxWeight, to.weight)) return 'full'
 }
 
@@ -121,12 +133,18 @@ const places = data => JSON.stringify([[data.from, data.fromSlot], [data.to, dat
   return row ? [row.count, ...traits.map(key => row[key])] : 0
 }))
 
+// What lies where an intent begins.
+function source(list, data) {
+  const bag = data.from === undefined ? list[0] : list.find(one => one.id === data.from)
+  return bag && bag.items[data.fromSlot || data.slot]
+}
+
 const trading = () => Boolean(queue[0] && queue[0].data.wantedSlot)
 
 function push(name, data) {
   if (trading()) { notify(t('trade_wait')); return false }
   if (queue.length > 11 || !guesses[name] && queue.some(one => one.name === name)) return false
-  queue.push({ name, data })
+  queue.push({ name, data, what: source(bags, data) })
   foresee()
   settle()
   send()
@@ -140,9 +158,12 @@ async function send() {
   const wait = last + pause[head.name] - performance.now()
   if (wait > 0) await new Promise(done => setTimeout(done, wait))
   if (queue[0] !== head) return
+  // An earlier intent may have put another thing into that slot.
+  const now = source(truth, head.data)
+  if (head.what && (!now || token(now) !== token(head.what))) return finish({ failed: true, why: 'stale' })
   last = performance.now()
   if (head.name === 'move') head.seen = places(head.data)
-  const answer = await post(head.name, head.data).catch(() => null)
+  const answer = await post(head.name, head.what ? { ...head.data, is: token(head.what) } : head.data).catch(() => null)
   if (queue[0] === head && (!answer || !answer.ok)) finish({ failed: true, why: answer && answer.why || 'unavailable' })
 }
 
@@ -176,6 +197,7 @@ function finish(data) {
     if (data.why === 'stale' && head.name === 'move' && !head.again && head.seen === places(head.data)) {
       queue.unshift({ ...head, sent: false, again: true })
     } else {
+      if (queue.length) notify(t('undone', queue.length))
       queue = []
       if (data.why !== 'none' || head.name !== 'sort') post('fail', { code: /^[a-z]+$/.test(data.why || '') ? data.why : 'unavailable' })
     }

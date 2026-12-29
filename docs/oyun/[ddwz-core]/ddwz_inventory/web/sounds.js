@@ -31,11 +31,18 @@ function warmSounds(rows) {
   }
 }
 
+// The sound layer of the server answers first. True when it has the sound, so ours stays silent.
+async function layered(data) {
+  const answer = await post('sfx', data).catch(() => null)
+  return Boolean(answer && answer.played)
+}
+
 // At most four at once and never two in the same moment. `pitch` tells a split or a stack from a whole item.
-async function play(one, act, pitch = 1) {
+async function play(one, act, pitch = 1, cue) {
   const family = info(one).sound, now = performance.now()
   if (!family || !board.own || setup.volume === 0 || board.live > 3 || now - board.last < 60) return
   board.last = now
+  if (await layered({ cue, family, kind: info(one).kind, act, pitch })) return
   board.live++
   const free = () => { board.live-- }
   const buffer = await loadSound(`${family}-${act}`)
